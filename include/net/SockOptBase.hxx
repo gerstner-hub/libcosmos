@@ -74,4 +74,18 @@ extern template class COSMOS_API SockOptBase<OptLevel::SOCKET>;
 extern template class COSMOS_API SockOptBase<OptLevel::TCP>;
 extern template class COSMOS_API SockOptBase<OptLevel::UDP>;
 
+#define DEFINE_BOOL_SET_OPTION(OPT, FuncName) \
+	void set##FuncName(const bool on_off) { \
+		setBoolOption(OPT, on_off); \
+	}
+
+#define DEFINE_BOOL_GET_OPTION(OPT, FuncName) \
+	bool get##FuncName() { \
+		return getBoolOption(OPT); \
+	}
+
+#define DEFINE_BOOL_OPTION(OPT, FuncName) \
+	DEFINE_BOOL_SET_OPTION(OPT, FuncName) \
+	DEFINE_BOOL_GET_OPTION(OPT, FuncName) \
+
 }; // end ns

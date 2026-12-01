@@ -18,6 +18,51 @@ class COSMOS_API UnixOptions :
 	friend class UnixConnection;
 	friend class UnixListenSocket;
 	friend class UnixClientSocket;
+public: // types
+
+	/// UNIX socket specific options.
+	enum class Name : int {
+		/* bool */
+		PASSCRED       = SO_PASSCRED,
+		PASSRIGHTS     = SO_PASSRIGHTS,
+		RIGHTS_NOTRUNC = SO_RIGHTS_NOTRUNC,
+		PASSSEC        = SO_PASSSEC,
+		PASSPIDFD      = SO_PASSPIDFD,
+		INQ            = SO_INQ,
+		/* int */
+		PEEK_OFF       = SO_PEEK_OFF,
+#ifdef SO_PEERPIDFD
+		PEERPIDFD      = SO_PEERPIDFD,
+#endif
+		/* custom */
+		PEERCRED       = SO_PEERCRED,
+		PEERGROUPS     = SO_PEERGROUPS,
+	};
+
+	using enum Name;
+
+protected: // functions
+
+	static OptName toOptName(const Name name) {
+		return static_cast<OptName>(name);
+	}
+
+	void setBoolOption(const Name name, const bool on_off) {
+		return SockOptBase::setBoolOption(toOptName(name), on_off);
+	}
+
+	bool getBoolOption(const Name name) const {
+		return SockOptBase::getBoolOption(toOptName(name));
+	}
+
+	void setIntOption(const Name name, const int val) {
+		return SockOptBase::setIntOption(toOptName(name), val);
+	}
+
+	int getIntOption(const Name name) const {
+		return SockOptBase::getIntOption(toOptName(name));
+	}
+
 public: // functions
 
 	/// Enable or disable the transfer of UnixMessage::CREDENTIALS ancillary messages.
@@ -38,13 +83,7 @@ public: // functions
 	 * \see credentials()
 	 * \see UnixCredentialsMessage
 	 **/
-	void setPassCredentials(const bool on_off) {
-		setBoolOption(OptName{SO_PASSCRED}, on_off);
-	}
-
-	bool getPassCredentials() const {
-		return getBoolOption(OptName{SO_PASSCRED});
-	}
+	DEFINE_BOOL_OPTION(PASSCRED, PassCredentials);
 
 	/// Enable or disable the transfer of UnixMessage::RIGHTS ancillary messages.
 	/**
@@ -55,13 +94,7 @@ public: // functions
 	 * file descriptors on the end of a process not prepared to handle
 	 * this can cause bad effects (like file descriptor exhaustion).
 	 **/
-	void setPassRights(const bool on_off) {
-		setBoolOption(OptName{SO_PASSRIGHTS}, on_off);
-	}
-
-	bool getPassRights() const {
-		return getBoolOption(OptName{SO_PASSRIGHTS});
-	}
+	DEFINE_BOOL_OPTION(PASSRIGHTS, PassRights);
 
 	/// Control the error handling behaviour upon file descriptor reception.
 	/**
@@ -74,27 +107,15 @@ public: // functions
 	 * enabled a negative errno is passed instead of the file descriptor,
 	 * following file descriptors can still be received.
 	 *
-	 * This options is only available in kernel 7.3 onwards.
+	 * This option is only available in kernel 7.3 onwards.
 	 **/
-	void setRightsNoTruncation(const bool on_off) {
-		setBoolOption(OptName{SO_RIGHTS_NOTRUNC}, on_off);
-	}
-
-	bool getRightsNoTruncation() const {
-		return getBoolOption(OptName{SO_RIGHTS_NOTRUNC});
-	}
+	DEFINE_BOOL_OPTION(RIGHTS_NOTRUNC, RightsNoTruncation);
 
 	/// Enable or disable the reception of UnixMessage::SECURITY ancillary messages.
 	/**
 	 * This message contains the SELinux security label of the peer socket.
 	 **/
-	void setPassSecurity(const bool on_off) {
-		setBoolOption(OptName{SO_PASSSEC}, on_off);
-	}
-
-	void getPassSecurity() const {
-		getBoolOption(OptName{SO_PASSSEC});
-	}
+	DEFINE_BOOL_OPTION(PASSSEC, PassSecurity);
 
 	/// Enable or disable the reception of UnixMessage::PASSPIDFD ancillary messages.
 	/**
@@ -107,13 +128,18 @@ public: // functions
 	 *
 	 * \see PidFdMessage
 	 **/
-	void setPassPidFd(const bool on_off) {
-		setBoolOption(OptName{SO_PASSPIDFD}, on_off);
-	}
+	DEFINE_BOOL_OPTION(PASSPIDFD, PassPidFD);
 
-	bool getPassPidFD() const {
-		return getBoolOption(OptName{SO_PASSPIDFD});
-	}
+	/// Controls the reception of UnixMessage::INQ ancillary messages.
+	/**
+	 * Use the InQueueMessage type to extract this ancillary message
+	 * during reception. This message informs userspace about the
+	 * remaining amount of data in the kernel's receive queue for the
+	 * socket.
+	 *
+	 * \see InQueueMessage
+	 **/
+	DEFINE_BOOL_OPTION(INQ, InQueue);
 
 	/// Returns the credentials of the peer process.
 	/**
@@ -164,31 +190,14 @@ public: // functions
 	 **/
 	void setPeekOffset(const bool on_off, const size_t offset = 0) {
 		const int off = on_off ? offset : -1;
-		setIntOption(OptName{SO_PEEK_OFF}, off);
+		setIntOption(PEEK_OFF, off);
 	}
 
 	int getPeekOffset() const {
-		return getIntOption(OptName{SO_PEEK_OFF});
+		return getIntOption(PEEK_OFF);
 	}
 
 	using SockOptBase::getPeerSec;
-
-	/// Controls the reception of UnixMessage::INQ ancillary messages.
-	/**
-	 * Use the InQueueMessage type to extract this ancillary message
-	 * during reception. This message informs userspace about the
-	 * remaining amount of data in the kernel's receive queue for the
-	 * socket.
-	 *
-	 * \see InQueueMessage
-	 **/
-	void setReceiveInQueue(const bool on_off) {
-		setBoolOption(OptName{SO_INQ}, on_off);
-	}
-
-	bool getReceiveInQueue() const {
-		return getBoolOption(OptName{SO_INQ});
-	}
 
 protected: // functions
 

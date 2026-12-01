@@ -6,7 +6,7 @@ namespace cosmos {
 
 UnixCredentials UnixOptions::credentials() const {
 	UnixCredentials ret;
-	getsockopt(m_sock, M_LEVEL, OptName{SO_PEERCRED}, &ret, sizeof(ret));
+	getsockopt(m_sock, M_LEVEL, toOptName(PEERCRED), &ret, sizeof(ret));
 	return ret;
 }
 
@@ -33,7 +33,7 @@ std::vector<GroupID> UnixOptions::supplementaryGroups() const {
 	while (true) {
 		try {
 			bytes = num_bytes(ret.size());
-			getsockopt(m_sock, M_LEVEL, OptName{SO_PEERGROUPS}, ret.data(), &bytes);
+			getsockopt(m_sock, M_LEVEL, toOptName(PEERGROUPS), ret.data(), &bytes);
 			ret.resize(num_group_ids(bytes));
 			return ret;
 		} catch (const ApiError &err) {
@@ -51,7 +51,7 @@ std::vector<GroupID> UnixOptions::supplementaryGroups() const {
 
 ProcessFile UnixOptions::pidfd() const {
 #ifdef SO_PEERPIDFD
-	const auto raw_pidfd = getsockopt<int>(m_sock, M_LEVEL, OptName{SO_PEERPIDFD});
+	const auto raw_pidfd = getIntOption(PEERPIDFD);
 
 	/*
 	 * This simply returns an `int` referring to the new file descriptor.

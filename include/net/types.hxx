@@ -100,7 +100,8 @@ enum class OptLevel : int {
 /// Representation of socket option names.
 /**
  * The constants for options are many and widespread, we just use this
- * type for readability currently and don't model every possible value here.
+ * type as a generic placeholder and offer more specific types like
+ * UnixOptions::OptName, which is convertible to this type.
  **/
 enum class OptName : int {};
 
