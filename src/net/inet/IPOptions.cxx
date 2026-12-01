@@ -33,4 +33,15 @@ IP4Options::ToS IP4Options::getTypeOfService() const {
 	return ToS{tos};
 }
 
+size_t IP4Options::getIPOptions(std::span<std::byte> &buffer) {
+	socklen_t len = buffer.size();
+	getsockopt(m_sock, M_LEVEL, OptName{IP_OPTIONS}, buffer.data(), &len);
+
+	return len;
+}
+
+void IP4Options::setIPOptions(const std::span<std::byte> &buffer) {
+	setsockopt(m_sock, M_LEVEL, OptName{IP_OPTIONS}, buffer.data(), buffer.size());
+}
+
 }; // end ns

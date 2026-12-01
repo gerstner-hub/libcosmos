@@ -62,7 +62,37 @@ protected: // functions
 	{}
 };
 
-using IP4Socket = IPSocketT<SocketFamily::INET>;
-using IP6Socket = IPSocketT<SocketFamily::INET6>;
+class IP4Socket :
+		public IPSocketT<SocketFamily::INET> {
+protected:
+
+	using IPSocketT::IPSocketT;
+};
+
+class IP6Socket :
+		public IPSocketT<SocketFamily::INET6> {
+public: // functions
+
+	/// Access to options shared between IPv4 and IPv6 sockets.
+	/**
+	 * The documentation about which options for IPv4 are also valid on
+	 * IPv6 sockets is a bit unclear. Generally the kernel supports
+	 * operation on level IPPROTO_IP also on IPv6 sockets, although
+	 * probably not all of the options make sense for IPv6. This accessor
+	 * returns an IP4Options wrapper operating on the IPv6 socket to
+	 * support this scenario.
+	 **/
+	auto ipCommonOptions() {
+		return IP4Options{m_fd};
+	}
+
+	auto ipCommonOptions() const {
+		return IP4Options{m_fd};
+	}
+
+protected:
+
+	using IPSocketT::IPSocketT;
+};
 
 } // end ns

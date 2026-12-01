@@ -4,7 +4,7 @@
 #include <netinet/ip.h>
 
 // C++
-#include <string>
+#include <span>
 #include <utility>
 
 // cosmos
@@ -55,11 +55,13 @@ protected: // functions
  * protocol based sockets.
  *
  * This type cannot be freely created, but can only be obtained via e.g.
- * UDP4Socket::ipOptions().
+ * UDP4Socket::ipOptions(). The type is also used with IP6Sockets, since most
+ * options on this level are also implemented for IP6Socket.
  **/
 class COSMOS_API IP4Options :
 		public IPOptBase<OptLevel::IP> {
 	friend class IPSocketT<SocketFamily::INET>;
+	friend class IP6Socket;
 public: // types
 
 	/// IP type-of-service field values as used in setTypeOfService().
@@ -86,24 +88,36 @@ public: // functions
 		setBoolOption(OptName{IP_BIND_ADDRESS_NO_PORT}, on_off);
 	}
 
+	bool getBindAddressNoPort() const {
+		return getBoolOption(OptName{IP_BIND_ADDRESS_NO_PORT});
+	}
+
 	/// Allow to bind() to a non-local or not yet existing address.
 	void setFreeBind(const bool on_off) {
 		setBoolOption(OptName{IP_FREEBIND}, on_off);
 	}
 
+	bool getFreeBind() const {
+		return getBoolOption(OptName{IP_FREEBIND});
+	}
+
 	/// Let userspace supply an IP header in front of the user data when sending.
 	/**
-	 * This is only allowed for SocketType::RAW. When used then other
-	 * options like setReceiveOptions(), setReceiveTTL() and
-	 * setReceiveTOS() will have no effect.
+	 * This is only allowed for SocketType::RAW. Other options like
+	 * setReceiveOptions(), setReceiveTTL() and setReceiveTOS() will have
+	 * no effect with this option enabled.
 	 **/
 	void setHeaderIncluded(const bool on_off) {
 		setBoolOption(OptName{IP_HDRINCL}, on_off);
 	}
 
+	bool getHeaderIncluded() const {
+		return getBoolOption(OptName{IP_HDRINCL});
+	}
+
 	/// Sets the range of ports on which automatic source port selection is based.
 	/**
-	 * This cannot be outside the range of the global proc
+	 * This cannot be outside the range of the global /proc/sys/net
 	 * `ip_local_port_range` setting. The lower bound has to be less than
 	 * the upper_bound. If both are set to zero then the setting is reset
 	 * to the default.
@@ -125,22 +139,22 @@ public: // functions
 
 	/// Returns the currently known path MTU for the socket.
 	/**
-	 * This is only possible for getting and if the socket has been
-	 * connect()'ed.
+	 * This is a get-only option which is only available if the socket
+	 * has been connect()'ed.
 	 **/
 	int getMTU() const {
 		return getIntOption(OptName{IP_MTU});
+	}
+
+	/// Sets a new MTU discovery mode setting.
+	void setMTUDiscoveryMode(const MTUDiscoveryMode mode) {
+		setIntOption(OptName{IP_MTU_DISCOVER}, to_integral(mode));
 	}
 
 	/// Gets the current MTU discovery mode setting for the socket.
 	MTUDiscoveryMode getMTUDiscoveryMode() const {
 		const auto int_mode = getIntOption(OptName{IP_MTU_DISCOVER});
 		return MTUDiscoveryMode{int_mode};
-	}
-
-	/// Sets a new MTU discovery mode setting.
-	void setMTUDiscoveryMode(const MTUDiscoveryMode mode) {
-		setIntOption(OptName{IP_MTU_DISCOVER}, to_integral(mode));
 	}
 
 	/// Disable reassembly of outgoing packets in the netfilter layer.
@@ -151,14 +165,26 @@ public: // functions
 		setBoolOption(OptName{IP_NODEFRAG}, on_off);
 	}
 
-	/// Enable receiving of labeled IPSEC or NetLabel security context in `revmsg()`.
+	bool getNoDefrag() const {
+		return getBoolOption(OptName{IP_NODEFRAG});
+	}
+
+	/// Enable receiving of labeled IPSEC or NetLabel security context in `recvmsg()`.
 	void setPassSecurity(const bool on_off) {
 		setBoolOption(OptName{IP_PASSSEC}, on_off);
 	}
 
-	/// Enable receiving of IP_PKTINFO ancillary messages in `revmsg()`.
-	void setPacketInfo(const bool on_off) {
+	bool getPassSecurity() const {
+		return getBoolOption(OptName{IP_PASSSEC});
+	}
+
+	/// Enable receiving of IP_PKTINFO ancillary messages in `recvmsg()`.
+	void setReceivePacketInfo(const bool on_off) {
 		setBoolOption(OptName{IP_PKTINFO}, on_off);
+	}
+
+	bool getReceivePacketInfo() const {
+		return getBoolOption(OptName{IP_PKTINFO});
 	}
 
 	/// Enable extended reliable error reporting for datagram sockets.
@@ -171,12 +197,20 @@ public: // functions
 		setBoolOption(OptName{IP_RECVERR}, on_off);
 	}
 
+	bool getReceiveErrors() const {
+		return getBoolOption(OptName{IP_RECVERR});
+	}
+
 	/// Enable reception of incoming IP options in IP_OPTIONS control messages.
 	/**
 	 * This is not supported for SocketType::STREAM sockets.
 	 **/
 	void setReceiveOptions(const bool on_off) {
 		setBoolOption(OptName{IP_RECVOPTS}, on_off);
+	}
+
+	bool getReceiveOptions() const {
+		return getBoolOption(OptName{IP_RECVOPTS});
 	}
 
 	/// Enable reception of raw incoming IP options.
@@ -187,6 +221,10 @@ public: // functions
 	 **/
 	void setReceiveRawOptions(const bool on_off) {
 		setBoolOption(OptName{IP_RETOPTS}, on_off);
+	}
+
+	bool getReceiveRawOptions() const {
+		return getBoolOption(OptName{IP_RETOPTS});
 	}
 
 	/// Enable reception of the IP_ORIGDSTADDR ancillary message in `recvmsg()`.
@@ -200,6 +238,10 @@ public: // functions
 		setBoolOption(OptName{IP_RECVORIGDSTADDR}, on_off);
 	}
 
+	bool getReceiveOrigDestAddr() const {
+		return getBoolOption(OptName{IP_RECVORIGDSTADDR});
+	}
+
 	/// Enable reception of the IP_TOS ancillary message in `recvmsg()`.
 	/**
 	 * The ancillary message contains a byte which specifies the type of
@@ -207,6 +249,10 @@ public: // functions
 	 **/
 	void setReceiveTOS(const bool on_off) {
 		setBoolOption(OptName{IP_RECVTOS}, on_off);
+	}
+
+	bool getReceiveTOS() const {
+		return getBoolOption(OptName{IP_RECVTOS});
 	}
 
 	/// Enable reception of IP_TTL control messages in `recvmsg()`.
@@ -219,7 +265,11 @@ public: // functions
 		setBoolOption(OptName{IP_RECVTTL}, on_off);
 	}
 
-	/// Pass to-be-forwarded packets with the IP router alert option set to this socket.
+	bool getReceiveTTL() const {
+		return getBoolOption(OptName{IP_RECVTTL});
+	}
+
+	/// Pass to-be-forwarded packets with the IP router alert option sent to this socket.
 	/**
 	 * This is only valid for SocketType::RAW sockets. It's the user's
 	 * responsibility to send these messages out again, the kernel won't
@@ -227,6 +277,10 @@ public: // functions
 	 **/
 	void setRouterAlert(const bool on_off) {
 		setBoolOption(OptName{IP_ROUTER_ALERT}, on_off);
+	}
+
+	bool getRouterAlert() const {
+		return getBoolOption(OptName{IP_ROUTER_ALERT});
 	}
 
 	/// Sets the type-of-service field that is sent with every IP packet.
@@ -251,6 +305,10 @@ public: // functions
 		setBoolOption(OptName{IP_TRANSPARENT}, on_off);
 	}
 
+	bool getTransparentProxying() const {
+		return getBoolOption(OptName{IP_TRANSPARENT});
+	}
+
 	/// Sets the time-to-live field that is used in every packet sent from this socket.
 	void setTimeToLive(const int ttl) {
 		setIntOption(OptName{IP_TTL}, ttl);
@@ -260,6 +318,76 @@ public: // functions
 	int getTimeToLive() const {
 		return getIntOption(OptName{IP_TTL});
 	}
+
+	/// Sets the time-to-live field specific to outgoing multicast packets.
+	void setMulticastTimeToLive(const uint8_t ttl) {
+		setIntOption(OptName{IP_MULTICAST_TTL}, ttl);
+	}
+
+	uint8_t getMulticastTimeToLive() const {
+		return getIntOption(OptName{IP_MULTICAST_TTL});
+	}
+
+	/// Enable the reception of all possible multicast messages.
+	/**
+	 * With this option enabled the socket will not only receive
+	 * multicast messages for which it joined the corresponding groups but
+	 * also all other multicast messages for groups that have been
+	 * globally joined on the whole system.
+	 **/
+	void setMulticastReceiveAll(const bool on_off) {
+		setBoolOption(OptName{IP_MULTICAST_ALL}, on_off);
+	}
+
+	bool getMulticastReceiveAll() const {
+		return getBoolOption(OptName{IP_MULTICAST_ALL});
+	}
+
+	/// Control whether outgoing multicast messages should be looped back to local sockets.
+	void setMulticastLoopBack(const bool on_off) {
+		setBoolOption(OptName{IP_MULTICAST_LOOP}, on_off);
+	}
+
+	bool getMulticastLoopBack() const {
+		return getBoolOption(OptName{IP_MULTICAST_LOOP});
+	}
+
+	/// Sets the minimum TTL value for incoming packets.
+	/**
+	 * Packets with a smaller TTL value will be discarded and not passed
+	 * to the socket.
+	 **/
+	void setMinTimeToLive(const uint8_t min_ttl) {
+		setIntOption(OptName{IP_MINTTL}, min_ttl);
+	}
+
+	uint8_t getMinTimeToLive() const {
+		return getIntOption(OptName{IP_MINTTL});
+	}
+
+	constexpr static size_t IP_OPTIONS_MAX_BYTES = 40;
+
+	/// Set the IP options sent with every packet.
+	/**
+	 * The maximum size of IP options is IP_`OPTIONS_MAX_BYTES`.
+	 **/
+	void setIPOptions(const std::span<std::byte> &buffer);
+
+	/// Returns the IP options currently in effect on this socket.
+	/**
+	 * `buffer` needs to point to a caller-provided buffer which will be
+	 * filled with any IP options available. The returned size indicates
+	 * how many bytes have been filled into `buffer`.
+	 *
+	 * There is no way to detect truncation if the `buffer` was too small.
+	 * Thus you should always pass a buffer of `IP_OPTIONS_MAX_BYTES`.
+	 **/
+	size_t getIPOptions(std::span<std::byte> &buffer);
+
+	/*
+	 * TODO: IP_IPSEC_POLICY / IP_XFRM_POLICY
+	 * these take low-level structs, only setsockopt is supported.
+	 */
 
 	using SockOptBase::getPeerSec;
 
@@ -273,7 +401,7 @@ protected: // functions
  * This helper type offers IPv6 level options that are shared between all IPv6
  * protocol based sockets.
  *
- * This type cannot be freely created, but can only be obtained via e.g.
+ * This type cannot be freely created, it can only be obtained via e.g.
  * UDP6Socket::ipOptions().
  **/
 class COSMOS_API IP6Options :
@@ -302,6 +430,15 @@ public: // functions
 		return getIntOption(OptName{IPV6_MTU});
 	}
 
+	/// Sets the MTU used for the socket.
+	/**
+	 * The MTU is limited by the device MTU or the path MTU, if path MTU
+	 * discovery is enabled.
+	 **/
+	void setMTU(const int mtu) {
+		setIntOption(OptName{IPV6_MTU}, mtu);
+	}
+
 	/// Gets the current MTU discovery mode setting for the socket.
 	MTUDiscoveryMode getMTUDiscoveryMode() const {
 		const auto int_mode = getIntOption(OptName{IPV6_MTU_DISCOVER});
@@ -313,22 +450,17 @@ public: // functions
 		setIntOption(OptName{IPV6_MTU_DISCOVER}, to_integral(mode));
 	}
 
-	/// Sets the MTU used for the socket.
-	/**
-	 * The MTU is limited by the device MTU or the path MTU, if path MTU
-	 * discovery is enabled.
-	 **/
-	void setMTU(const int mtu) {
-		setIntOption(OptName{IPV6_MTU}, mtu);
-	}
-
 	/// Enable delivery of IPV6_PKTINFO control messages on incoming datagrams.
 	/**
-	 * Such control messages contain a `struct in6_pktinfo`. This option
+	 * These control messages contain a `struct in6_pktinfo`. This option
 	 * is allowed only for SocketType::DGRAM or SocketType::RAW.
 	 **/
 	void setReceivePktInfo(const bool on_off) {
 		setBoolOption(OptName{IPV6_RECVPKTINFO}, on_off);
+	}
+
+	bool getReceivePktInfo() const {
+		return getBoolOption(OptName{IPV6_RECVPKTINFO});
 	}
 
 	/// Enable extended reliable error reporting for datagram sockets.
@@ -339,9 +471,17 @@ public: // functions
 		setBoolOption(OptName{IPV6_RECVERR}, on_off);
 	}
 
+	bool getReceiveErrors() const {
+		return getBoolOption(OptName{IPV6_RECVERR});
+	}
+
 	/// Enable delivery of routing header control messages.
 	void setReceiveRoutingHeader(const bool on_off) {
 		setBoolOption(OptName{IPV6_RTHDR}, on_off);
+	}
+
+	bool getReceiveRoutingHeader() const {
+		return getBoolOption(OptName{IPV6_RTHDR});
 	}
 
 	/// Enable delivery of auth header control messages.
@@ -349,14 +489,26 @@ public: // functions
 		setBoolOption(OptName{IPV6_AUTHHDR}, on_off);
 	}
 
+	bool getReceiveAuthHeader() const {
+		return getBoolOption(OptName{IPV6_AUTHHDR});
+	}
+
 	/// Enable delivery of of destination options control messages.
 	void setReceiveDestOpts(const bool on_off) {
 		setBoolOption(OptName{IPV6_DSTOPTS}, on_off);
 	}
 
+	bool getReceiveDestOpts() const {
+		return getBoolOption(OptName{IPV6_DSTOPTS});
+	}
+
 	/// Enable delivery of hop options control messages.
 	void setReceiveHopOpts(const bool on_off) {
 		setBoolOption(OptName{IPV6_HOPOPTS}, on_off);
+	}
+
+	bool getReceiveHopOpts() const {
+		return getBoolOption(OptName{IPV6_HOPOPTS});
 	}
 
 	/// Enable delivery of hop limit control messages.
@@ -368,6 +520,28 @@ public: // functions
 		setBoolOption(OptName{IPV6_HOPLIMIT}, on_off);
 	}
 
+	bool getReceiveHopLimit() const {
+		return getBoolOption(OptName{IPV6_HOPLIMIT});
+	}
+
+	/// Enable delivery of the IP packet checksum as an ancillary message.
+	void setReceiveChecksum(const bool on_off) {
+		setBoolOption(OptName{IP_CHECKSUM}, on_off);
+	}
+
+	bool getReceiveChecksum() const {
+		return getBoolOption(OptName{IP_CHECKSUM});
+	}
+
+	/// Enable delivery of an ancillary message containing the original message size before fragmentation.
+	void setReceiveFragmentSize(const bool on_off) {
+		setBoolOption(OptName{IP_RECVFRAGSIZE}, on_off);
+	}
+
+	bool getReceiveFragmentSize() const {
+		return getBoolOption(OptName{IP_RECVFRAGSIZE});
+	}
+
 	/// Pass to-be forwarded packets with the IP router alert option set to this socket.
 	/**
 	 * \see IP4Options::setRouterAlert()
@@ -376,13 +550,21 @@ public: // functions
 		setBoolOption(OptName{IPV6_ROUTER_ALERT}, on_off);
 	}
 
+	bool getRouterAlert() const {
+		return getBoolOption(OptName{IPV6_ROUTER_ALERT});
+	}
+
 	/// Set the unicast hop limit for the socket.
 	/**
-	 * If `hops` is -1 then the route default will be used. Otherwise the
+	 * If `hops` is -1 then the router default will be used. Otherwise the
 	 * value should be between 0 and 255.
 	 **/
 	void setUnicastHops(const int hops) {
 		setIntOption(OptName{IPV6_UNICAST_HOPS}, hops);
+	}
+
+	int getUnicastHops() const {
+		return getIntOption(OptName{IPV6_UNICAST_HOPS});
 	}
 
 	/// Restrict the socket to sending and receiving IPv6 packets only.
@@ -394,6 +576,10 @@ public: // functions
 	 **/
 	void setV6Only(const bool on_off) {
 		setBoolOption(OptName{IPV6_V6ONLY}, on_off);
+	}
+
+	bool getV6Only() const {
+		return getBoolOption(OptName{IPV6_V6ONLY});
 	}
 
 protected: // functions

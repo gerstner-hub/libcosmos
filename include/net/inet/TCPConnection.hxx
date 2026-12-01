@@ -19,12 +19,16 @@ namespace cosmos {
  **/
 template <SocketFamily FAMILY>
 class TCPConnectionT :
-		public IPSocketT<FAMILY> {
+		public FamilyTraits<FAMILY>::IPSocket {
+public: // types
+
+	using Base = FamilyTraits<FAMILY>::IPSocket;
+
 public: // functions
 
 	explicit TCPConnectionT(FileDescriptor fd = FileDescriptor(),
 			const AutoCloseFD auto_close = AutoCloseFD{true}) :
-			IPSocketT<FAMILY>{fd, auto_close} {
+			Base{fd, auto_close} {
 	}
 
 	auto tcpOptions() {

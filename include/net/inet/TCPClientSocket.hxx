@@ -24,9 +24,10 @@ namespace cosmos {
  **/
 template <SocketFamily FAMILY>
 class TCPClientSocketT :
-		public IPSocketT<FAMILY> {
+		public FamilyTraits<FAMILY>::IPSocket {
 public: // types
 
+	using Base = FamilyTraits<FAMILY>::IPSocket;
 	using IPAddress = typename FamilyTraits<FAMILY>::Address;
 	using Connection = TCPConnectionT<FAMILY>;
 	static inline constexpr auto TYPE = SocketType::STREAM;
@@ -34,7 +35,7 @@ public: // types
 public: // functions
 
 	explicit TCPClientSocketT(const SocketFlags flags = SocketFlags{SocketFlag::CLOEXEC}) :
-			IPSocketT<FAMILY>{TYPE, flags} {
+			Base{TYPE, flags} {
 	}
 
 	SocketType type() const override {

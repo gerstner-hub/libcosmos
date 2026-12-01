@@ -22,16 +22,17 @@ namespace cosmos {
  **/
 template <SocketFamily FAMILY>
 class UDPSocketT :
-		public IPSocketT<FAMILY> {
+		public FamilyTraits<FAMILY>::IPSocket {
 public: // types
 
-	using IPAddress = typename IPSocketT<FAMILY>::IPAddress;
+	using Base = FamilyTraits<FAMILY>::IPSocket;
+	using IPAddress = typename Base::IPAddress;
 	static inline constexpr auto TYPE = SocketType::DGRAM;
 
 public: // functions
 
 	explicit UDPSocketT(const SocketFlags flags = SocketFlags{SocketFlag::CLOEXEC}) :
-			IPSocketT<FAMILY>{TYPE, flags} {
+			Base{TYPE, flags} {
 	}
 
 	SocketType type() const override {

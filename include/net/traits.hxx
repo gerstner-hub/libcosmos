@@ -21,6 +21,9 @@ struct FamilyTraits {
 class IP4Options;
 class IP4Address;
 
+class IP6Socket;
+class IP4Socket;
+
 template <>
 struct FamilyTraits<SocketFamily::INET> {
 	static constexpr OptLevel OPT_LEVEL = OptLevel::IP;
@@ -28,6 +31,7 @@ struct FamilyTraits<SocketFamily::INET> {
 	using Address = IP4Address;
 	using RawAddr = sockaddr_in;
 	using CtrlMsg = IP4Message;
+	using IPSocket = IP4Socket;
 };
 
 class IP6Options;
@@ -40,6 +44,7 @@ struct FamilyTraits<SocketFamily::INET6> {
 	using Address = IP6Address;
 	using RawAddr = sockaddr_in6;
 	using CtrlMsg = IP6Message;
+	using IPSocket = IP6Socket;
 };
 
 /*

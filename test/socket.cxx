@@ -102,7 +102,7 @@ public:
 			RUN_STEP("check-no-peer-sec", e.errnum() == cosmos::Errno::NO_PROTO_OPT);
 		}
 
-		opts.setPacketInfo(true);
+		opts.setReceivePacketInfo(true);
 		opts.setReceiveErrors(true);
 		opts.setReceiveOptions(true);
 		opts.setReceiveRawOptions(true);
