@@ -1,5 +1,5 @@
 // cosmos
-#include <cosmos/net/inet/IPOptions.hxx>
+#include <cosmos/net/inet/IP4Options.hxx>
 #include <cosmos/private/sockopts.hxx>
 
 namespace cosmos {

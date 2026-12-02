@@ -1,7 +1,8 @@
 #pragma once
 
 // cosmos
-#include <cosmos/net/inet/IPOptions.hxx>
+#include <cosmos/net/inet/IP4Options.hxx>
+#include <cosmos/net/inet/IP6Options.hxx>
 #include <cosmos/net/Socket.hxx>
 #include <cosmos/net/traits.hxx>
 
