@@ -40,27 +40,11 @@ void MembershipReq::setMAC(const MACAddress &addr) {
 }
 
 void PacketOptions::addMembership(const MembershipReq &req) {
-	setsockopt(m_sock, M_LEVEL, OptName{PACKET_ADD_MEMBERSHIP}, req);
+	setsockopt(m_sock, M_LEVEL, toOptName(ADD_MEMBERSHIP), req);
 }
 
 void PacketOptions::dropMembership(const MembershipReq &req) {
-	setsockopt(m_sock, M_LEVEL, OptName{PACKET_DROP_MEMBERSHIP}, req);
-}
-
-void PacketOptions::setEnableAuxData(const bool on_off) {
-	setBoolOption(OptName{PACKET_AUXDATA}, on_off);
-}
-
-bool PacketOptions::getEnableAuxData() const {
-	return getBoolOption(OptName{PACKET_AUXDATA});
-}
-
-void PacketOptions::setQDiscBypass(const bool on_off) {
-	setBoolOption(OptName{PACKET_QDISC_BYPASS}, on_off);
-}
-
-bool PacketOptions::getQDiscByPass() const {
-	return getBoolOption(OptName{PACKET_QDISC_BYPASS});
+	setsockopt(m_sock, M_LEVEL, toOptName(DROP_MEMBERSHIP), req);
 }
 
 } // end ns

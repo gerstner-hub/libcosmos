@@ -14,6 +14,17 @@ class COSMOS_API PacketOptions :
 	friend class PacketSocket;
 public: // types
 
+	enum class Name : int {
+		/* bool */
+		AUXDATA         = PACKET_AUXDATA,
+		QDISC_BYPASS    = PACKET_QDISC_BYPASS,
+		/* custom */
+		ADD_MEMBERSHIP  = PACKET_ADD_MEMBERSHIP,
+		DROP_MEMBERSHIP = PACKET_DROP_MEMBERSHIP
+	};
+
+	using enum Name;
+
 	/// Type used with addMembership() and dropMembership().
 	/**
 	 * Only one of the settings setPromiscuous(), setMulticast() or
@@ -75,10 +86,7 @@ public: // functions
 	 * deliver a control message which can be handled by the PacketAuxData
 	 * type.
 	 **/
-	void setEnableAuxData(const bool on_off);
-
-	/// Returns the current enable-aux-data setting.
-	bool getEnableAuxData() const;
+	DEFINE_BOOL_OPTION(AUXDATA, EnableAuxData);
 
 	/// Enables the bypass of the kernel's qdisc (traffic control) layer.
 	/**
@@ -86,14 +94,23 @@ public: // functions
 	 * application intends to brute-force load on a network for testing
 	 * purposes.
 	 **/
-	void setQDiscBypass(const bool on_off);
-
-	/// Return the current qdisc bypass setting.
-	bool getQDiscByPass() const;
+	DEFINE_BOOL_OPTION(QDISC_BYPASS, QDiscBypass);
 
 protected: // functions
 
 	using SockOptBase::SockOptBase;
+
+	static OptName toOptName(const Name name) {
+		return static_cast<OptName>(name);
+	}
+
+	bool getBoolOption(const Name name) const {
+		return SockOptBase::getBoolOption(toOptName(name));
+	};
+
+	void setBoolOption(const Name name, const bool on_off) {
+		return SockOptBase::setBoolOption(toOptName(name), on_off);
+	}
 };
 
 } // end ns
