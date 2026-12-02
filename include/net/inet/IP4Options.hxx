@@ -44,6 +44,8 @@ public: // types
 		TRANSPARENT          = IP_TRANSPARENT,
 		MULTICAST_ALL        = IP_MULTICAST_ALL,
 		MULTICAST_LOOP       = IP_MULTICAST_LOOP,
+		CHECKSUM             = IP_CHECKSUM,
+		RECVFRAGSIZE         = IP_RECVFRAGSIZE,
 		/* int */
 		MTU                  = IP_MTU,
 		TTL                  = IP_TTL,
@@ -230,6 +232,12 @@ public: // functions
 	 * to the socket.
 	 **/
 	COSMOS_DEFINE_SCALAR_OPTION(uint8_t, MINTTL, MinTimeToLive);
+
+	/// Enable delivery of the IP packet checksum as an ancillary message.
+	COSMOS_DEFINE_BOOL_OPTION(CHECKSUM, ReceiveChecksum);
+
+	/// Enable delivery of original message size before fragmentation as an ancillary message.
+	COSMOS_DEFINE_BOOL_OPTION(RECVFRAGSIZE, ReceiveFragmentSize);
 
 	constexpr static size_t IP_OPTIONS_MAX_BYTES = 40;
 
