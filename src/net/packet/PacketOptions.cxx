@@ -47,4 +47,9 @@ void PacketOptions::dropMembership(const MembershipReq &req) {
 	setsockopt(m_sock, M_LEVEL, toOptName(DROP_MEMBERSHIP), req);
 }
 
+void PacketOptions::getStatistics(Statistics &stats) {
+	cosmos::zero_object(stats);
+	getsockopt(m_sock, M_LEVEL, toOptName(STATISTICS), stats);
+}
+
 } // end ns

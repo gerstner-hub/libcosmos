@@ -20,7 +20,8 @@ public: // types
 		QDISC_BYPASS    = PACKET_QDISC_BYPASS,
 		/* custom */
 		ADD_MEMBERSHIP  = PACKET_ADD_MEMBERSHIP,
-		DROP_MEMBERSHIP = PACKET_DROP_MEMBERSHIP
+		DROP_MEMBERSHIP = PACKET_DROP_MEMBERSHIP,
+		STATISTICS      = PACKET_STATISTICS,
 	};
 
 	using enum Name;
@@ -72,6 +73,25 @@ public: // types
 		void setMAC(const MACAddress &addr);
 	};
 
+	class Statistics :
+			protected tpacket_stats_v3 {
+		friend class PacketOptions;
+	public: // functions
+
+		unsigned int totalPackets() const {
+			return tp_packets;
+		}
+
+		unsigned int droppedPackets() const {
+			return tp_drops;
+		}
+
+		/* only available with TPACKET_V3, otherwise 0 */
+		unsigned int freezeQueueCount() const {
+			return tp_freeze_q_cnt;
+		}
+	};
+
 public: // functions
 
 	/// Add receive membership options based on `req`.
@@ -79,6 +99,9 @@ public: // functions
 
 	/// Drop a receive membership which was previously applied via addMembership().
 	void dropMembership(const MembershipReq &req);
+
+	/// Retrieve statistics for a packet ring.
+	void getStatistics(Statistics &stats);
 
 	/// Enables the reception of PacketAuxData via PacketSocket::receiveMessage().
 	/**
