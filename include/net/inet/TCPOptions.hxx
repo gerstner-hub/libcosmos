@@ -26,7 +26,37 @@ class COSMOS_API TCPOptions :
 	template <SocketFamily family>
 	friend class TCPConnectionT;
 
+public: // types
+
+	enum class Name {
+		/* bool */
+		CORK             = TCP_CORK,
+		NODELAY          = TCP_NODELAY,
+		QUICKACK         = TCP_QUICKACK,
+		/* int */
+		DEFER_ACCEPT     = TCP_DEFER_ACCEPT,
+		KEEPCNT          = TCP_KEEPCNT,
+		KEEPIDLE         = TCP_KEEPIDLE,
+		KEEPINTVL        = TCP_KEEPINTVL,
+		LINGER2          = TCP_LINGER2,
+		MAXSEG           = TCP_MAXSEG,
+		SYNCNT           = TCP_SYNCNT,
+		USER_TIMEOUT     = TCP_USER_TIMEOUT,
+		WINDOW_CLAMP     = TCP_WINDOW_CLAMP,
+		FASTOPEN         = TCP_FASTOPEN,
+		FASTOPEN_CONNECT = TCP_FASTOPEN_CONNECT,
+		/* string */
+		CONGESTION       = TCP_CONGESTION,
+		/* custom */
+		INFO             = TCP_INFO
+	};
+
+	using enum Name;
+
 public: // functions
+
+	/* TCP_CA_NAME_MAX in the kernel */
+	static constexpr size_t CONGESTION_CTRL_NAME_MAX = 16;
 
 	/// Select the TCP congestion control algorithm on a per-socket basis.
 	/**
@@ -35,9 +65,7 @@ public: // functions
 	 * CAP_NET_ADMIN can select any of the algorithms listed in the
 	 * "tcp_available_congestion_control" sysctl.
 	 **/
-	void setCongestionControl(const SysString name) {
-		setStringOption(OptName{TCP_CONGESTION}, name);
-	}
+	COSMOS_DEFINE_STRING_OPTION(CONGESTION, CONGESTION_CTRL_NAME_MAX, CongestionControl);
 
 	/// Don't send out partial frames.
 	/**
@@ -46,9 +74,7 @@ public: // functions
 	 * payload or for improving throughput. There is currently a 200 ms
 	 * ceiling for this setting after which data will be sent out anyway.
 	 **/
-	void setCork(const bool on_off) {
-		setBoolOption(OptName{TCP_CORK}, on_off);
-	}
+	COSMOS_DEFINE_BOOL_OPTION(CORK, Cork);
 
 	void pushCork() {
 		setCork(true);
@@ -72,17 +98,18 @@ public: // functions
 	 * protocol.
 	 **/
 	void setDeferAccept(const std::chrono::seconds max_wait) {
-		setIntOption(OptName{TCP_DEFER_ACCEPT}, max_wait.count());
+		setIntOption(DEFER_ACCEPT, max_wait.count());
 	}
 
+	std::chrono::seconds getDeferAccept() const {
+		return std::chrono::seconds{getIntOption(DEFER_ACCEPT)};
+	}
 
 	/// Returns a structure containing detailed state about the TCP socket.
 	TCPInfo getInfo() const;
 
-	/// Sets the maximum number of keepalive probes before dropping the connection.
-	void setKeepaliveCount(const size_t count) {
-		setIntOption(OptName{TCP_KEEPCNT}, count);
-	}
+	/// Controls the maximum number of keepalive probes before dropping the connection.
+	COSMOS_DEFINE_SCALAR_OPTION(size_t, KEEPCNT, KeepaliveCount);
 
 	/// Sets the amount of connection idle time before the keepalive algorithm sets in.
 	/**
@@ -92,7 +119,11 @@ public: // functions
 	 * doings its thing.
 	 **/
 	void setKeepaliveIdleTime(const std::chrono::seconds idle_time) {
-		setIntOption(OptName{TCP_KEEPIDLE}, idle_time.count());
+		setIntOption(KEEPIDLE, idle_time.count());
+	}
+
+	std::chrono::seconds getKeepaliveIdleTime() const {
+		return std::chrono::seconds{getIntOption(KEEPIDLE)};
 	}
 
 	/// Sets the time span between individual keepalive probes.
@@ -101,7 +132,11 @@ public: // functions
 	 * the time in seconds between individual keepalive probes being sent.
 	 **/
 	void setKeepaliveInterval(const std::chrono::seconds interval) {
-		setIntOption(OptName{TCP_KEEPINTVL}, interval.count());
+		setIntOption(KEEPINTVL, interval.count());
+	}
+
+	std::chrono::seconds getKeepaliveInterval() const {
+		return std::chrono::seconds{getIntOption(KEEPINTVL)};
 	}
 
 	/// Sets the timeout in seconds for orphaned sockets to stay in FIN_WAIT2 state.
@@ -109,10 +144,14 @@ public: // functions
 	 * This is different from the SocketOption::setLinger() setting. It is
 	 * concerned with closed TCP connections that haven't yet left the
 	 * FIN_WAIT2 state. This timeout determines the maximum wait time
-	 * before the state if forcibly changed.
+	 * before the state is forcibly changed.
 	 **/
 	void setFinLinger(const std::chrono::seconds timeout) {
-		setIntOption(OptName{TCP_LINGER2}, timeout.count());
+		setIntOption(LINGER2, timeout.count());
+	}
+
+	std::chrono::seconds getFinLinger() const {
+		return std::chrono::seconds{getIntOption(LINGER2)};
 	}
 
 	/// Sets the maximum segment size for outgoing TCP packets.
@@ -125,9 +164,7 @@ public: // functions
 	 * level. If the TCP MSS is greater than the MTU, then the MSS will be
 	 * ignored.
 	 **/
-	void setMaxSegmentSize(const size_t bytes) {
-		setIntOption(OptName{TCP_MAXSEG}, bytes);
-	}
+	COSMOS_DEFINE_SCALAR_OPTION(size_t, MAXSEG, MaxSegmentSize);
 
 	/// Disable the Nagle algorithm (accumulating data before sending).
 	/**
@@ -138,12 +175,10 @@ public: // functions
 	 *
 	 * By disabling this behaviour interactive applications become
 	 * responsive, but the throughput might suffer. This option can be
-	 * overriden by using setCork(). Setting the nodelay option causes an
+	 * overridden by using setCork(). Setting the nodelay option causes an
 	 * immediate flush, though, even if the cork is currently set.
 	 **/
-	void setNoDelay(const bool on_off) {
-		setBoolOption(OptName{TCP_NODELAY}, on_off);
-	}
+	COSMOS_DEFINE_BOOL_OPTION(NODELAY, NoDelay);
 
 	/// Enable or disable quick ACK mode.
 	/**
@@ -152,17 +187,13 @@ public: // functions
 	 * permanent but only influences the current state, which might change
 	 * again depending on the internal TCP protocol processing.
 	 **/
-	void setQuickACK(const bool on_off) {
-		setBoolOption(OptName{TCP_QUICKACK}, on_off);
-	}
+	COSMOS_DEFINE_BOOL_OPTION(QUICKACK, QuickACK);
 
 	/// Set the number of SYN retransmits before aborting a connection attempt.
 	/**
 	 * This cannot exceed 255.
 	 **/
-	void setSynCount(const size_t count) {
-		setIntOption(OptName{TCP_SYNCNT}, count);
-	}
+	COSMOS_DEFINE_SCALAR_OPTION(size_t, SYNCNT, SynCount);
 
 	/// Maximum time that the TCP protocol is allowed to be stuck without terminating the connection.
 	/**
@@ -186,7 +217,13 @@ public: // functions
 	 * If set on a TCP Listening socket then this setting will be
 	 * inherited by connections that are accept()'ed.
 	 **/
-	void setUserTimeout(const std::chrono::milliseconds timeout);
+	void setUserTimeout(const std::chrono::milliseconds timeout) {
+		setIntOption(USER_TIMEOUT, timeout.count());
+	}
+
+	std::chrono::milliseconds getUserTimeout() const {
+		return std::chrono::milliseconds(getIntOption(USER_TIMEOUT));
+	}
 
 	/// Bound the size of the advertised transmission window.
 	/**
@@ -197,9 +234,7 @@ public: // functions
 	 * Linux kernel imposes a minimum size of half the size of the
 	 * SOCK_MIN_RCVBUF option, though.
 	 **/
-	void setWindowClamp(const size_t bytes) {
-		setIntOption(OptName{TCP_WINDOW_CLAMP}, bytes);
-	}
+	COSMOS_DEFINE_SCALAR_OPTION(size_t, WINDOW_CLAMP, WindowClamp);
 
 	/// Enable TCP fast open (RFC 7413) on this socket.
 	/**
@@ -208,12 +243,10 @@ public: // functions
 	 * socket available for read and write without the TCP connection
 	 * handshake being completed.
 	 *
-	 * For the client side equivalent for this see MessageFlag::FASTOPEN
+	 * For the client-side equivalent for this see MessageFlag::FASTOPEN
 	 * and setFastOpenConnect().
 	 **/
-	void setFastOpen(const size_t max_pending_syns) {
-		setIntOption(OptName{TCP_FASTOPEN}, max_pending_syns);
-	}
+	COSMOS_DEFINE_SCALAR_OPTION(size_t, FASTOPEN, FastOpen);
 
 	/// Enable TCP fast open for the `connect()` system call.
 	/**
@@ -237,13 +270,13 @@ public: // functions
 	 * 2. sock.connect(...);
 	 * 3. sock.write(...); // trigger SYN + data going out.
 	 **/
-	void setFastOpenConnect(const bool on_off) {
-		setBoolOption(OptName{TCP_FASTOPEN_CONNECT}, on_off);
-	}
+	COSMOS_DEFINE_BOOL_OPTION(FASTOPEN_CONNECT, FastOpenConnect);
 
 protected: // functions
 
 	using SockOptBase::SockOptBase;
+
+	COSMOS_DEFINE_OPT_NAME_WRAPPERS();
 };
 
 }; // end ns

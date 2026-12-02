@@ -127,6 +127,20 @@ extern template class COSMOS_API SockOptBase<OptLevel::UDP>;
 	COSMOS_DEFINE_ENUM_SET_OPTION(Enum, OPT, FuncName) \
 	COSMOS_DEFINE_ENUM_GET_OPTION(Enum, OPT, FuncName)
 
+#define COSMOS_DEFINE_STRING_GET_OPTION(OPT, MAX_LEN, FuncName) \
+	std::string get##FuncName() const { \
+		return getStringOption(OPT, MAX_LEN); \
+	}
+
+#define COSMOS_DEFINE_STRING_SET_OPTION(OPT, FuncName) \
+	void set##FuncName(const SysString name) { \
+		setStringOption(OPT, name); \
+	}
+
+#define COSMOS_DEFINE_STRING_OPTION(OPT, MAX_LEN, FuncName) \
+	COSMOS_DEFINE_STRING_GET_OPTION(OPT, MAX_LEN, FuncName) \
+	COSMOS_DEFINE_STRING_SET_OPTION(OPT, FuncName)
+
 #define COSMOS_DEFINE_OPT_NAME_WRAPPERS() \
 	static OptName toOptName(const Name name) { \
 		return static_cast<OptName>(name); \
@@ -147,5 +161,13 @@ extern template class COSMOS_API SockOptBase<OptLevel::UDP>;
 	void setIntOption(const Name name, const int val) { \
 		SockOptBase::setIntOption(toOptName(name), val); \
 	} \
+\
+	std::string getStringOption(const Name name, size_t max_len) const { \
+		return SockOptBase::getStringOption(toOptName(name), max_len); \
+	} \
+\
+	void setStringOption(const Name name, const SysString val) { \
+		return SockOptBase::setStringOption(toOptName(name), val); \
+	}
 
 }; // end ns
