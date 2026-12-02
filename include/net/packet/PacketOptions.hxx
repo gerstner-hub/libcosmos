@@ -191,25 +191,7 @@ protected: // functions
 
 	using SockOptBase::SockOptBase;
 
-	static OptName toOptName(const Name name) {
-		return static_cast<OptName>(name);
-	}
-
-	bool getBoolOption(const Name name) const {
-		return SockOptBase::getBoolOption(toOptName(name));
-	};
-
-	void setBoolOption(const Name name, const bool on_off) {
-		return SockOptBase::setBoolOption(toOptName(name), on_off);
-	}
-
-	int getIntOption(const Name name) const {
-		return SockOptBase::getIntOption(toOptName(name));
-	}
-
-	void setIntOption(const Name name, const int val) {
-		SockOptBase::setIntOption(toOptName(name), val);
-	}
+	DEFINE_OPT_NAME_WRAPPERS();
 };
 
 } // end ns
