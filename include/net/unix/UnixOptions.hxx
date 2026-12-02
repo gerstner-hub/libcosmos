@@ -61,7 +61,7 @@ public: // functions
 	 * \see credentials()
 	 * \see UnixCredentialsMessage
 	 **/
-	DEFINE_BOOL_OPTION(PASSCRED, PassCredentials);
+	COSMOS_DEFINE_BOOL_OPTION(PASSCRED, PassCredentials);
 
 	/// Enable or disable the transfer of UnixMessage::RIGHTS ancillary messages.
 	/**
@@ -72,7 +72,7 @@ public: // functions
 	 * file descriptors on the end of a process not prepared to handle
 	 * this can cause bad effects (like file descriptor exhaustion).
 	 **/
-	DEFINE_BOOL_OPTION(PASSRIGHTS, PassRights);
+	COSMOS_DEFINE_BOOL_OPTION(PASSRIGHTS, PassRights);
 
 	/// Control the error handling behaviour upon file descriptor reception.
 	/**
@@ -87,13 +87,13 @@ public: // functions
 	 *
 	 * This option is only available in kernel 7.3 onwards.
 	 **/
-	DEFINE_BOOL_OPTION(RIGHTS_NOTRUNC, RightsNoTruncation);
+	COSMOS_DEFINE_BOOL_OPTION(RIGHTS_NOTRUNC, RightsNoTruncation);
 
 	/// Enable or disable the reception of UnixMessage::SECURITY ancillary messages.
 	/**
 	 * This message contains the SELinux security label of the peer socket.
 	 **/
-	DEFINE_BOOL_OPTION(PASSSEC, PassSecurity);
+	COSMOS_DEFINE_BOOL_OPTION(PASSSEC, PassSecurity);
 
 	/// Enable or disable the reception of UnixMessage::PASSPIDFD ancillary messages.
 	/**
@@ -106,7 +106,7 @@ public: // functions
 	 *
 	 * \see PidFdMessage
 	 **/
-	DEFINE_BOOL_OPTION(PASSPIDFD, PassPidFD);
+	COSMOS_DEFINE_BOOL_OPTION(PASSPIDFD, PassPidFD);
 
 	/// Controls the reception of UnixMessage::INQ ancillary messages.
 	/**
@@ -117,7 +117,7 @@ public: // functions
 	 *
 	 * \see InQueueMessage
 	 **/
-	DEFINE_BOOL_OPTION(INQ, InQueue);
+	COSMOS_DEFINE_BOOL_OPTION(INQ, InQueue);
 
 	/// Returns the credentials of the peer process.
 	/**
@@ -181,7 +181,7 @@ protected: // functions
 
 	using SockOptBase::SockOptBase;
 
-	DEFINE_OPT_NAME_WRAPPERS();
+	COSMOS_DEFINE_OPT_NAME_WRAPPERS();
 };
 
 }; // end ns

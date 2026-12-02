@@ -34,13 +34,13 @@ public: // types
 public: // functions
 
 	/// Enables reception of NetlinkPacketInfo auxiliary message.
-	DEFINE_BOOL_OPTION(PKTINFO, EnablePacketInfo);
+	COSMOS_DEFINE_BOOL_OPTION(PKTINFO, EnablePacketInfo);
 
 	/// Enables ENOBUFS error reports in broadcast messages, which are otherwise ignored.
-	DEFINE_BOOL_OPTION(BROADCAST_ERROR, EnableBroadcastError);
+	COSMOS_DEFINE_BOOL_OPTION(BROADCAST_ERROR, EnableBroadcastError);
 
 	/// Disables the generation of ENOBUFS errors.
-	DEFINE_BOOL_OPTION(NO_ENOBUFS, DisableNoBufsError);
+	COSMOS_DEFINE_BOOL_OPTION(NO_ENOBUFS, DisableNoBufsError);
 
 	/// Enable reception of Netlink notifications from all network namespaces.
 	/**
@@ -49,7 +49,7 @@ public: // functions
 	 * `CAP_NET_BROADCAST` in the user namespace the socket was created
 	 * with.
 	 **/
-	DEFINE_BOOL_OPTION(LISTEN_ALL_NSID, EnableListenAllNSIDs);
+	COSMOS_DEFINE_BOOL_OPTION(LISTEN_ALL_NSID, EnableListenAllNSIDs);
 
 	/// Allow the kernel to cut-off the original Netlink message in ACK replies.
 	/**
@@ -58,10 +58,10 @@ public: // functions
 	 * application can guess the ACK the message relates to based on the
 	 * sequence ID in the header.
 	 **/
-	DEFINE_BOOL_OPTION(CAP_ACK, EnableCapACKs);
+	COSMOS_DEFINE_BOOL_OPTION(CAP_ACK, EnableCapACKs);
 
 	/// Enable reporting of extended ACK information in NLMSG_ERROR and NLMSG_DONE messages.
-	DEFINE_BOOL_OPTION(EXT_ACK, ExtendedACKs);
+	COSMOS_DEFINE_BOOL_OPTION(EXT_ACK, ExtendedACKs);
 
 	/// Enables strict error checking in GET requests for NetlinkFamily::ROUTE messages.
 	/**
@@ -75,7 +75,7 @@ public: // functions
 	 * bad messages are sent to the kernel. This only affects GET requests
 	 * in the NetlinkFamily::ROUTE protocol.
 	 **/
-	DEFINE_BOOL_OPTION(GET_STRICT_CHK, GetStrictCheck);
+	COSMOS_DEFINE_BOOL_OPTION(GET_STRICT_CHK, GetStrictCheck);
 
 	/// Become a member of the given multicast `group`.
 	/**
@@ -94,7 +94,7 @@ protected: // functions
 
 	using SockOptBase::SockOptBase;
 
-	DEFINE_OPT_NAME_WRAPPERS();
+	COSMOS_DEFINE_OPT_NAME_WRAPPERS();
 };
 
 } // end ns

@@ -124,7 +124,7 @@ public: // functions
 	 * deliver a control message which can be handled by the PacketAuxData
 	 * type.
 	 **/
-	DEFINE_BOOL_OPTION(AUXDATA, EnableAuxData);
+	COSMOS_DEFINE_BOOL_OPTION(AUXDATA, EnableAuxData);
 
 	/// Enables the bypass of the kernel's qdisc (traffic control) layer.
 	/**
@@ -132,7 +132,7 @@ public: // functions
 	 * application intends to brute-force load on a network for testing
 	 * purposes.
 	 **/
-	DEFINE_BOOL_OPTION(QDISC_BYPASS, QDiscBypass);
+	COSMOS_DEFINE_BOOL_OPTION(QDISC_BYPASS, QDiscBypass);
 
 	/// Sets whether the original device index should be returned in packets.
 	/**
@@ -141,14 +141,14 @@ public: // functions
 	 * socket option enabled the device index of the original physical
 	 * device will be reported instead.
 	 **/
-	DEFINE_BOOL_OPTION(ORIGDEV, OrigDev);
+	COSMOS_DEFINE_BOOL_OPTION(ORIGDEV, OrigDev);
 
 	/// Enable the use of `virtio_net_hdr` in TX_RING.
 	/**
 	 * With this option enabled, the TX_RING feature expects packet data
 	 * in the ring to be preceded by a `struct virtio_net_hdr`.
 	 **/
-	DEFINE_BOOL_OPTION(VNET_HDR, VirtioHeader);
+	COSMOS_DEFINE_BOOL_OPTION(VNET_HDR, VirtioHeader);
 
 	/// Control TX-ring behaviour upon malformed packets.
 	/**
@@ -157,7 +157,7 @@ public: // functions
 	 * malformed packets will be skipped instead and transmission
 	 * continues with the next packets.
 	 **/
-	DEFINE_BOOL_OPTION(LOSS, Loss);
+	COSMOS_DEFINE_BOOL_OPTION(LOSS, Loss);
 
 	/// Get or set the expected virtio header size in the TX ring.
 	/**
@@ -165,10 +165,10 @@ public: // functions
 	 * the expected size of the `struct virtio_net_hdr`. It is possible to
 	 * use `struct virtio_net_hdr_mrg_rxbuf` as well.
 	 **/
-	DEFINE_INT_OPTION(VNET_HDR_SIZE, VirtioHeaderSize);
+	COSMOS_DEFINE_INT_OPTION(VNET_HDR_SIZE, VirtioHeaderSize);
 
 	/// Get or set the amount of addional bytes between metadata and packet in the ring.
-	DEFINE_INT_OPTION(RESERVE, ReserveSize);
+	COSMOS_DEFINE_INT_OPTION(RESERVE, ReserveSize);
 
 	/// Get or set a threshold for packets to be copied instead of placed into the RX ring.
 	/**
@@ -177,7 +177,7 @@ public: // functions
 	 * kernel attempts to copy the package into the regular socket receive
 	 * buffer and will only signal TP_STATUS_COPY in the ring.
 	 **/
-	DEFINE_BOOL_OPTION(COPY_THRESH, CopyThreshold);
+	COSMOS_DEFINE_BOOL_OPTION(COPY_THRESH, CopyThreshold);
 
 	/// Get or set the rx ring version in use.
 	/**
@@ -185,13 +185,13 @@ public: // functions
 	 * version using this option to create more recent versions of the
 	 * ring.
 	 **/
-	DEFINE_ENUM_OPTION(RingVersion, VERSION, RingVersion);
+	COSMOS_DEFINE_ENUM_OPTION(RingVersion, VERSION, RingVersion);
 
 protected: // functions
 
 	using SockOptBase::SockOptBase;
 
-	DEFINE_OPT_NAME_WRAPPERS();
+	COSMOS_DEFINE_OPT_NAME_WRAPPERS();
 };
 
 } // end ns

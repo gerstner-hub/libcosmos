@@ -74,49 +74,49 @@ extern template class COSMOS_API SockOptBase<OptLevel::SOCKET>;
 extern template class COSMOS_API SockOptBase<OptLevel::TCP>;
 extern template class COSMOS_API SockOptBase<OptLevel::UDP>;
 
-#define DEFINE_BOOL_SET_OPTION(OPT, FuncName) \
+#define COSMOS_DEFINE_BOOL_SET_OPTION(OPT, FuncName) \
 	void set##FuncName(const bool on_off) { \
 		setBoolOption(OPT, on_off); \
 	}
 
-#define DEFINE_BOOL_GET_OPTION(OPT, FuncName) \
+#define COSMOS_DEFINE_BOOL_GET_OPTION(OPT, FuncName) \
 	bool get##FuncName() { \
 		return getBoolOption(OPT); \
 	}
 
-#define DEFINE_BOOL_OPTION(OPT, FuncName) \
-	DEFINE_BOOL_SET_OPTION(OPT, FuncName) \
-	DEFINE_BOOL_GET_OPTION(OPT, FuncName)
+#define COSMOS_DEFINE_BOOL_OPTION(OPT, FuncName) \
+	COSMOS_DEFINE_BOOL_SET_OPTION(OPT, FuncName) \
+	COSMOS_DEFINE_BOOL_GET_OPTION(OPT, FuncName)
 
-#define DEFINE_INT_SET_OPTION(OPT, FuncName) \
+#define COSMOS_DEFINE_INT_SET_OPTION(OPT, FuncName) \
 	void set##FuncName(const int val) { \
 		setIntOption(OPT, val); \
 	}
 
-#define DEFINE_INT_GET_OPTION(OPT, FuncName) \
+#define COSMOS_DEFINE_INT_GET_OPTION(OPT, FuncName) \
 	int get##FuncName() { \
 		return getIntOption(OPT); \
 	}
 
-#define DEFINE_INT_OPTION(OPT, FuncName) \
-	DEFINE_INT_SET_OPTION(OPT, FuncName) \
-	DEFINE_INT_GET_OPTION(OPT, FuncName)
+#define COSMOS_DEFINE_INT_OPTION(OPT, FuncName) \
+	COSMOS_DEFINE_INT_SET_OPTION(OPT, FuncName) \
+	COSMOS_DEFINE_INT_GET_OPTION(OPT, FuncName)
 
-#define DEFINE_ENUM_SET_OPTION(Enum, OPT, FuncName) \
+#define COSMOS_DEFINE_ENUM_SET_OPTION(Enum, OPT, FuncName) \
 	void set##FuncName(const Enum val) { \
 		setIntOption(OPT, static_cast<int>(val)); \
 	}
 
-#define DEFINE_ENUM_GET_OPTION(Enum, OPT, FuncName) \
+#define COSMOS_DEFINE_ENUM_GET_OPTION(Enum, OPT, FuncName) \
 	Enum get##FuncName() const { \
 		return static_cast<Enum>(getIntOption(OPT)); \
 	}
 
-#define DEFINE_ENUM_OPTION(Enum, OPT, FuncName) \
-	DEFINE_ENUM_SET_OPTION(Enum, OPT, FuncName) \
-	DEFINE_ENUM_GET_OPTION(Enum, OPT, FuncName)
+#define COSMOS_DEFINE_ENUM_OPTION(Enum, OPT, FuncName) \
+	COSMOS_DEFINE_ENUM_SET_OPTION(Enum, OPT, FuncName) \
+	COSMOS_DEFINE_ENUM_GET_OPTION(Enum, OPT, FuncName)
 
-#define DEFINE_OPT_NAME_WRAPPERS() \
+#define COSMOS_DEFINE_OPT_NAME_WRAPPERS() \
 	static OptName toOptName(const Name name) { \
 		return static_cast<OptName>(name); \
 	} \
