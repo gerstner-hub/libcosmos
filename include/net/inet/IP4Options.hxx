@@ -26,6 +26,39 @@ class COSMOS_API IP4Options :
 	friend class IP6Socket;
 public: // types
 
+	enum class Name {
+		/* bool */
+		BIND_ADDRESS_NO_PORT = IP_BIND_ADDRESS_NO_PORT,
+		FREEBIND             = IP_FREEBIND,
+		HDRINCL              = IP_HDRINCL,
+		NODEFRAG             = IP_NODEFRAG,
+		PASSSEC              = IP_PASSSEC,
+		PKTINFO              = IP_PKTINFO,
+		RECVERR              = IP_RECVERR,
+		RECVOPTS             = IP_RECVOPTS,
+		RETOPTS              = IP_RETOPTS,
+		RECVORIGDSTADDR      = IP_RECVORIGDSTADDR,
+		RECVTOS              = IP_RECVTOS,
+		RECVTTL              = IP_RECVTTL,
+		ROUTER_ALERT         = IP_ROUTER_ALERT,
+		TRANSPARENT          = IP_TRANSPARENT,
+		MULTICAST_ALL        = IP_MULTICAST_ALL,
+		MULTICAST_LOOP       = IP_MULTICAST_LOOP,
+		/* int */
+		MTU                  = IP_MTU,
+		TTL                  = IP_TTL,
+		/* int-like */
+		LOCAL_PORT_RANGE     = IP_LOCAL_PORT_RANGE,
+		MTU_DISCOVER         = IP_MTU_DISCOVER,
+		TOS                  = IP_TOS,
+		MULTICAST_TTL        = IP_MULTICAST_TTL,
+		MINTTL               = IP_MINTTL,
+		/* custom */
+		OPTIONS              = IP_OPTIONS,
+	};
+
+	using enum Name;
+
 	/// IP type-of-service field values as used in setTypeOfService().
 	enum class ToS : uint8_t {
 		/// minimize delay for interactive traffic.
@@ -46,22 +79,10 @@ public: // functions
 	 * time. This allows source port sharing as long as the 4-tuple of
 	 * source and sender address is unique.
 	 **/
-	void setBindAddressNoPort(const bool on_off) {
-		setBoolOption(OptName{IP_BIND_ADDRESS_NO_PORT}, on_off);
-	}
-
-	bool getBindAddressNoPort() const {
-		return getBoolOption(OptName{IP_BIND_ADDRESS_NO_PORT});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(BIND_ADDRESS_NO_PORT, BindAddressNoPort);
 
 	/// Allow to bind() to a non-local or not yet existing address.
-	void setFreeBind(const bool on_off) {
-		setBoolOption(OptName{IP_FREEBIND}, on_off);
-	}
-
-	bool getFreeBind() const {
-		return getBoolOption(OptName{IP_FREEBIND});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(FREEBIND, FreeBind);
 
 	/// Let userspace supply an IP header in front of the user data when sending.
 	/**
@@ -69,13 +90,7 @@ public: // functions
 	 * setReceiveOptions(), setReceiveTTL() and setReceiveTOS() will have
 	 * no effect with this option enabled.
 	 **/
-	void setHeaderIncluded(const bool on_off) {
-		setBoolOption(OptName{IP_HDRINCL}, on_off);
-	}
-
-	bool getHeaderIncluded() const {
-		return getBoolOption(OptName{IP_HDRINCL});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(HDRINCL, HeaderIncluded);
 
 	/// Sets the range of ports on which automatic source port selection is based.
 	/**
@@ -104,50 +119,22 @@ public: // functions
 	 * This is a get-only option which is only available if the socket
 	 * has been connect()'ed.
 	 **/
-	int getMTU() const {
-		return getIntOption(OptName{IP_MTU});
-	}
+	COSMOS_DEFINE_INT_GET_OPTION(MTU, MTU);
 
 	/// Sets a new MTU discovery mode setting.
-	void setMTUDiscoveryMode(const MTUDiscoveryMode mode) {
-		setIntOption(OptName{IP_MTU_DISCOVER}, to_integral(mode));
-	}
-
-	/// Gets the current MTU discovery mode setting for the socket.
-	MTUDiscoveryMode getMTUDiscoveryMode() const {
-		const auto int_mode = getIntOption(OptName{IP_MTU_DISCOVER});
-		return MTUDiscoveryMode{int_mode};
-	}
+	COSMOS_DEFINE_ENUM_OPTION(MTUDiscoveryMode, MTU_DISCOVER, MTUDiscoveryMode);
 
 	/// Disable reassembly of outgoing packets in the netfilter layer.
 	/**
 	 * This is only supported for SocketType::RAW sockets.
 	 **/
-	void setNoDefrag(const bool on_off) {
-		setBoolOption(OptName{IP_NODEFRAG}, on_off);
-	}
-
-	bool getNoDefrag() const {
-		return getBoolOption(OptName{IP_NODEFRAG});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(NODEFRAG, NoDefrag);
 
 	/// Enable receiving of labeled IPSEC or NetLabel security context in `recvmsg()`.
-	void setPassSecurity(const bool on_off) {
-		setBoolOption(OptName{IP_PASSSEC}, on_off);
-	}
-
-	bool getPassSecurity() const {
-		return getBoolOption(OptName{IP_PASSSEC});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(PASSSEC, PassSecurity);
 
 	/// Enable receiving of IP_PKTINFO ancillary messages in `recvmsg()`.
-	void setReceivePacketInfo(const bool on_off) {
-		setBoolOption(OptName{IP_PKTINFO}, on_off);
-	}
-
-	bool getReceivePacketInfo() const {
-		return getBoolOption(OptName{IP_PKTINFO});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(PKTINFO, ReceivePacketInfo);
 
 	/// Enable extended reliable error reporting for datagram sockets.
 	/**
@@ -155,25 +142,13 @@ public: // functions
 	 * received via `Socket::receiveMessage()` with MessageFlag::ERRQUEUE
 	 * set.
 	 **/
-	void setReceiveErrors(const bool on_off) {
-		setBoolOption(OptName{IP_RECVERR}, on_off);
-	}
-
-	bool getReceiveErrors() const {
-		return getBoolOption(OptName{IP_RECVERR});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(RECVERR, ReceiveErrors);
 
 	/// Enable reception of incoming IP options in IP_OPTIONS control messages.
 	/**
 	 * This is not supported for SocketType::STREAM sockets.
 	 **/
-	void setReceiveOptions(const bool on_off) {
-		setBoolOption(OptName{IP_RECVOPTS}, on_off);
-	}
-
-	bool getReceiveOptions() const {
-		return getBoolOption(OptName{IP_RECVOPTS});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(RECVOPTS, ReceiveOptions);
 
 	/// Enable reception of raw incoming IP options.
 	/**
@@ -181,13 +156,7 @@ public: // functions
 	 * options with timestamp and route record options not filled in for
 	 * this hop.
 	 **/
-	void setReceiveRawOptions(const bool on_off) {
-		setBoolOption(OptName{IP_RETOPTS}, on_off);
-	}
-
-	bool getReceiveRawOptions() const {
-		return getBoolOption(OptName{IP_RETOPTS});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(RETOPTS, ReceiveRawOptions);
 
 	/// Enable reception of the IP_ORIGDSTADDR ancillary message in `recvmsg()`.
 	/**
@@ -196,26 +165,14 @@ public: // functions
 	 * used together with setTransparentProxying(), to get the original
 	 * destination address for use with UDP sockets.
 	 **/
-	void setReceiveOrigDestAddr(const bool on_off) {
-		setBoolOption(OptName{IP_RECVORIGDSTADDR}, on_off);
-	}
-
-	bool getReceiveOrigDestAddr() const {
-		return getBoolOption(OptName{IP_RECVORIGDSTADDR});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(RECVORIGDSTADDR, ReceiveOrigDestAddr);
 
 	/// Enable reception of the IP_TOS ancillary message in `recvmsg()`.
 	/**
 	 * The ancillary message contains a byte which specifies the type of
 	 * service / precedence field of the packet header.
 	 **/
-	void setReceiveTOS(const bool on_off) {
-		setBoolOption(OptName{IP_RECVTOS}, on_off);
-	}
-
-	bool getReceiveTOS() const {
-		return getBoolOption(OptName{IP_RECVTOS});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(RECVTOS, ReceiveTOS);
 
 	/// Enable reception of IP_TTL control messages in `recvmsg()`.
 	/**
@@ -223,13 +180,7 @@ public: // functions
 	 * time-to-live field of the received packet. This is not supported
 	 * for SocketType::STREAM sockets.
 	 **/
-	void setReceiveTTL(const bool on_off) {
-		setBoolOption(OptName{IP_RECVTTL}, on_off);
-	}
-
-	bool getReceiveTTL() const {
-		return getBoolOption(OptName{IP_RECVTTL});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(RECVTTL, ReceiveTTL);
 
 	/// Pass to-be-forwarded packets with the IP router alert option sent to this socket.
 	/**
@@ -237,19 +188,10 @@ public: // functions
 	 * responsibility to send these messages out again, the kernel won't
 	 * forward them with this option enabled.
 	 **/
-	void setRouterAlert(const bool on_off) {
-		setBoolOption(OptName{IP_ROUTER_ALERT}, on_off);
-	}
-
-	bool getRouterAlert() const {
-		return getBoolOption(OptName{IP_ROUTER_ALERT});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(ROUTER_ALERT, RouterAlert);
 
 	/// Sets the type-of-service field that is sent with every IP packet.
-	void setTypeOfService(const ToS tos);
-
-	/// Gets the current type-of-service field that is sent with every IP packet.
-	ToS getTypeOfService() const;
+	COSMOS_DEFINE_ENUM_OPTION(ToS, TOS, TypeOfService);
 
 	/// Enable transparent proxying on this socket.
 	/**
@@ -263,32 +205,12 @@ public: // functions
 	 *
 	 * https://powerdns.org/tproxydoc/tproxy.md.html
 	 **/
-	void setTransparentProxying(const bool on_off) {
-		setBoolOption(OptName{IP_TRANSPARENT}, on_off);
-	}
-
-	bool getTransparentProxying() const {
-		return getBoolOption(OptName{IP_TRANSPARENT});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(TRANSPARENT, TransparentProxying);
 
 	/// Sets the time-to-live field that is used in every packet sent from this socket.
-	void setTimeToLive(const int ttl) {
-		setIntOption(OptName{IP_TTL}, ttl);
-	}
+	COSMOS_DEFINE_INT_OPTION(TTL, TimeToLive);
 
-	/// Returns the current time-to-live field setting for this socket.
-	int getTimeToLive() const {
-		return getIntOption(OptName{IP_TTL});
-	}
-
-	/// Sets the time-to-live field specific to outgoing multicast packets.
-	void setMulticastTimeToLive(const uint8_t ttl) {
-		setIntOption(OptName{IP_MULTICAST_TTL}, ttl);
-	}
-
-	uint8_t getMulticastTimeToLive() const {
-		return getIntOption(OptName{IP_MULTICAST_TTL});
-	}
+	COSMOS_DEFINE_SCALAR_OPTION(uint8_t, MULTICAST_TTL, MulticastTimeToLive);
 
 	/// Enable the reception of all possible multicast messages.
 	/**
@@ -297,35 +219,17 @@ public: // functions
 	 * also all other multicast messages for groups that have been
 	 * globally joined on the whole system.
 	 **/
-	void setMulticastReceiveAll(const bool on_off) {
-		setBoolOption(OptName{IP_MULTICAST_ALL}, on_off);
-	}
-
-	bool getMulticastReceiveAll() const {
-		return getBoolOption(OptName{IP_MULTICAST_ALL});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(MULTICAST_ALL, MulticastReceiveAll);
 
 	/// Control whether outgoing multicast messages should be looped back to local sockets.
-	void setMulticastLoopBack(const bool on_off) {
-		setBoolOption(OptName{IP_MULTICAST_LOOP}, on_off);
-	}
-
-	bool getMulticastLoopBack() const {
-		return getBoolOption(OptName{IP_MULTICAST_LOOP});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(MULTICAST_LOOP, MulticastLoopBack);
 
 	/// Sets the minimum TTL value for incoming packets.
 	/**
 	 * Packets with a smaller TTL value will be discarded and not passed
 	 * to the socket.
 	 **/
-	void setMinTimeToLive(const uint8_t min_ttl) {
-		setIntOption(OptName{IP_MINTTL}, min_ttl);
-	}
-
-	uint8_t getMinTimeToLive() const {
-		return getIntOption(OptName{IP_MINTTL});
-	}
+	COSMOS_DEFINE_SCALAR_OPTION(uint8_t, MINTTL, MinTimeToLive);
 
 	constexpr static size_t IP_OPTIONS_MAX_BYTES = 40;
 
@@ -356,6 +260,8 @@ public: // functions
 protected: // functions
 
 	using IPOptionsBase::IPOptionsBase;
+
+	COSMOS_DEFINE_OPT_NAME_WRAPPERS();
 };
 
 }; // end ns

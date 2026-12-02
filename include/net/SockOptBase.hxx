@@ -88,15 +88,26 @@ extern template class COSMOS_API SockOptBase<OptLevel::UDP>;
 	COSMOS_DEFINE_BOOL_SET_OPTION(OPT, FuncName) \
 	COSMOS_DEFINE_BOOL_GET_OPTION(OPT, FuncName)
 
-#define COSMOS_DEFINE_INT_SET_OPTION(OPT, FuncName) \
-	void set##FuncName(const int val) { \
-		setIntOption(OPT, val); \
+#define COSMOS_DEFINE_SCALAR_SET_OPTION(IntType, OPT, FuncName) \
+	void set##FuncName(const IntType val) { \
+		setIntOption(OPT, static_cast<int>(val)); \
 	}
 
-#define COSMOS_DEFINE_INT_GET_OPTION(OPT, FuncName) \
-	int get##FuncName() { \
-		return getIntOption(OPT); \
+#define COSMOS_DEFINE_SCALAR_GET_OPTION(IntType, OPT, FuncName) \
+	IntType get##FuncName() { \
+		return static_cast<IntType>(getIntOption(OPT)); \
 	}
+
+#define COSMOS_DEFINE_SCALAR_OPTION(IntType, OPT, FuncName) \
+	COSMOS_DEFINE_SCALAR_SET_OPTION(IntType, OPT, FuncName) \
+	COSMOS_DEFINE_SCALAR_GET_OPTION(IntType, OPT, FuncName)
+
+
+#define COSMOS_DEFINE_INT_SET_OPTION(OPT, FuncName) \
+	COSMOS_DEFINE_SCALAR_SET_OPTION(int, OPT, FuncName)
+
+#define COSMOS_DEFINE_INT_GET_OPTION(OPT, FuncName) \
+	COSMOS_DEFINE_SCALAR_GET_OPTION(int, OPT, FuncName)
 
 #define COSMOS_DEFINE_INT_OPTION(OPT, FuncName) \
 	COSMOS_DEFINE_INT_SET_OPTION(OPT, FuncName) \
