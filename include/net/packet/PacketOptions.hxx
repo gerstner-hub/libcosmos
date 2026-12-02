@@ -18,6 +18,15 @@ public: // types
 		/* bool */
 		AUXDATA         = PACKET_AUXDATA,
 		QDISC_BYPASS    = PACKET_QDISC_BYPASS,
+		ORIGDEV         = PACKET_ORIGDEV,
+		VNET_HDR        = PACKET_VNET_HDR,
+		COPY_THRESH     = PACKET_COPY_THRESH,
+		LOSS            = PACKET_LOSS,
+		/* int */
+		VNET_HDR_SIZE   = PACKET_VNET_HDR_SZ,
+		RESERVE         = PACKET_RESERVE,
+		/* int-like enum */
+		VERSION         = PACKET_VERSION,
 		/* custom */
 		ADD_MEMBERSHIP  = PACKET_ADD_MEMBERSHIP,
 		DROP_MEMBERSHIP = PACKET_DROP_MEMBERSHIP,
@@ -92,6 +101,12 @@ public: // types
 		}
 	};
 
+	enum class RingVersion {
+		V1 = TPACKET_V1,
+		V2 = TPACKET_V2,
+		V3 = TPACKET_V3
+	};
+
 public: // functions
 
 	/// Add receive membership options based on `req`.
@@ -119,6 +134,59 @@ public: // functions
 	 **/
 	DEFINE_BOOL_OPTION(QDISC_BYPASS, QDiscBypass);
 
+	/// Sets whether the original device index should be returned in packets.
+	/**
+	 * When packets are received by virtual network devices like bonding
+	 * devices, then the device index will be for this device. With this
+	 * socket option enabled the device index of the original physical
+	 * device will be reported instead.
+	 **/
+	DEFINE_BOOL_OPTION(ORIGDEV, OrigDev);
+
+	/// Enable the use of `virtio_net_hdr` in TX_RING.
+	/**
+	 * With this option enabled, the TX_RING feature expects packet data
+	 * in the ring to be preceded by a `struct virtio_net_hdr`.
+	 **/
+	DEFINE_BOOL_OPTION(VNET_HDR, VirtioHeader);
+
+	/// Control TX-ring behaviour upon malformed packets.
+	/**
+	 * By default malformed packets block further TX operations in the
+	 * ring until userspace fixes the problem. With this option enabled
+	 * malformed packets will be skipped instead and transmission
+	 * continues with the next packets.
+	 **/
+	DEFINE_BOOL_OPTION(LOSS, Loss);
+
+	/// Get or set the expected virtio header size in the TX ring.
+	/**
+	 * This option is used together with setVirtioHeader() to get or set
+	 * the expected size of the `struct virtio_net_hdr`. It is possible to
+	 * use `struct virtio_net_hdr_mrg_rxbuf` as well.
+	 **/
+	DEFINE_INT_OPTION(VNET_HDR_SIZE, VirtioHeaderSize);
+
+	/// Get or set the amount of addional bytes between metadata and packet in the ring.
+	DEFINE_INT_OPTION(RESERVE, ReserveSize);
+
+	/// Get or set a threshold for packets to be copied instead of placed into the RX ring.
+	/**
+	 * If a packet does not fit into the RX ring and the threshold is
+	 * enabled (actually there's no threshold involved at all), then the
+	 * kernel attempts to copy the package into the regular socket receive
+	 * buffer and will only signal TP_STATUS_COPY in the ring.
+	 **/
+	DEFINE_BOOL_OPTION(COPY_THRESH, CopyThreshold);
+
+	/// Get or set the rx ring version in use.
+	/**
+	 * By default an RX ring of RingVersion::V1 is created. Change the
+	 * version using this option to create more recent versions of the
+	 * ring.
+	 **/
+	DEFINE_ENUM_OPTION(RingVersion, VERSION, RingVersion);
+
 protected: // functions
 
 	using SockOptBase::SockOptBase;
@@ -133,6 +201,14 @@ protected: // functions
 
 	void setBoolOption(const Name name, const bool on_off) {
 		return SockOptBase::setBoolOption(toOptName(name), on_off);
+	}
+
+	int getIntOption(const Name name) const {
+		return SockOptBase::getIntOption(toOptName(name));
+	}
+
+	void setIntOption(const Name name, const int val) {
+		SockOptBase::setIntOption(toOptName(name), val);
 	}
 };
 
