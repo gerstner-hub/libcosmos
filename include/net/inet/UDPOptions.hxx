@@ -17,6 +17,18 @@ class COSMOS_API UDPOptions :
 		public SockOptBase<OptLevel::UDP> {
 	template <SocketFamily family>
 	friend class UDPSocketT;
+public: // types
+
+	enum class Name {
+		/* bool */
+		CORK     = UDP_CORK,
+		GRO      = UDP_GRO,
+		/* int-like */
+		SEGMENT  = UDP_SEGMENT,
+	};
+
+	using enum Name;
+
 public: // functions
 
 	/// Accumulate output data in kernel until the option is disabled again.
@@ -28,9 +40,7 @@ public: // functions
 	 * pushCork() and popCork() are descriptive wrapper functions that
 	 * help with this task.
 	 **/
-	void setCork(const bool on_off) {
-		setBoolOption(OptName{UDP_CORK}, on_off);
-	}
+	COSMOS_DEFINE_BOOL_OPTION(CORK, Cork);
 
 	void pushCork() {
 		setCork(true);
@@ -57,9 +67,7 @@ public: // functions
 	 *
 	 * Set this to zero to disable the feature.
 	 **/
-	void setSendOffload(const uint16_t segment_size) {
-		setIntOption(OptName{UDP_SEGMENT}, static_cast<int>(segment_size));
-	}
+	COSMOS_DEFINE_SCALAR_OPTION(uint16_t, SEGMENT, SendOffload);
 
 	/// Configure GRO (receive) offload on this socket.
 	/**
@@ -72,13 +80,13 @@ public: // functions
 	 * a four byte control message buffer with `cmsg_type == UDP_GRO` to
 	 * receive it.
 	 **/
-	void setReceiveOffload(const bool on_off) {
-		setBoolOption(OptName{UDP_GRO}, on_off);
-	}
+	COSMOS_DEFINE_BOOL_OPTION(GRO, ReceiveOffload);
 
 protected: // functions
 
 	using SockOptBase::SockOptBase;
+
+	COSMOS_DEFINE_OPT_NAME_WRAPPERS();
 };
 
 }; // end ns
