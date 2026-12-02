@@ -1,53 +1,15 @@
 #pragma once
 
-// Linux
-#include <netinet/ip.h>
-
 // C++
 #include <span>
 #include <utility>
 
 // cosmos
 #include <cosmos/dso_export.h>
-#include <cosmos/net/SockOptBase.hxx>
+#include <cosmos/net/inet/IPOptionsBase.hxx>
 #include <cosmos/utils.hxx>
 
 namespace cosmos {
-
-// fwd. decl. for friend declarations below
-template <SocketFamily family>
-class IPSocketT;
-
-/// Base class for IP4Options and IP6Options.
-/**
- * Some types are shared for both IP4Options and IP6Options. This base class
- * holds them.
- **/
-template <OptLevel LEVEL>
-class IPOptBase :
-		public SockOptBase<LEVEL> {
-public: // types
-
-	/// Discovery mode settings used in setMTUDiscoveryMode().
-	/**
-	 * The rather complex implications of these settings are best looked
-	 * up in `man 7 ip`.
-	 **/
-	enum class MTUDiscoveryMode : int {
-		/// use per-route automatic settings
-		WANT  = IP_PMTUDISC_WANT,
-		/// never do MTU path discovery
-		DONT  = IP_PMTUDISC_DONT,
-		/// always do MTU discovery
-		DO    = IP_PMTUDISC_DO,
-		/// set dont-fragment flag but ignore current MTU
-		PROBE = IP_PMTUDISC_PROBE,
-	};
-
-protected: // functions
-
-	using SockOptBase<LEVEL>::SockOptBase;
-};
 
 /// IPv4 level socket option setter/getter helper.
 /**
@@ -59,7 +21,7 @@ protected: // functions
  * options on this level are also implemented for IP6Socket.
  **/
 class COSMOS_API IP4Options :
-		public IPOptBase<OptLevel::IP> {
+		public IPOptionsBase<OptLevel::IP> {
 	friend class IPSocketT<SocketFamily::INET>;
 	friend class IP6Socket;
 public: // types
@@ -393,7 +355,7 @@ public: // functions
 
 protected: // functions
 
-	using IPOptBase::IPOptBase;
+	using IPOptionsBase::IPOptionsBase;
 };
 
 /// IPv6 level socket option setter/getter helper.
@@ -405,7 +367,7 @@ protected: // functions
  * UDP6Socket::ipOptions().
  **/
 class COSMOS_API IP6Options :
-		public IPOptBase<OptLevel::IPV6> {
+		public IPOptionsBase<OptLevel::IPV6> {
 	friend class IPSocketT<SocketFamily::INET6>;
 public: // functions
 
@@ -584,7 +546,7 @@ public: // functions
 
 protected: // functions
 
-	using IPOptBase::IPOptBase;
+	using IPOptionsBase::IPOptionsBase;
 };
 
 }; // end ns
