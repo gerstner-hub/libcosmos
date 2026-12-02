@@ -12,25 +12,35 @@ namespace cosmos {
 class COSMOS_API NetlinkOptions :
 		public SockOptBase<OptLevel::NETLINK> {
 	friend class NetlinkSocket;
+public: // types
+
+	enum class Name {
+		/* bool */
+		PKTINFO          = NETLINK_PKTINFO,
+		BROADCAST_ERROR  = NETLINK_BROADCAST_ERROR,
+		NO_ENOBUFS       = NETLINK_NO_ENOBUFS,
+		LISTEN_ALL_NSID  = NETLINK_LISTEN_ALL_NSID,
+		CAP_ACK          = NETLINK_CAP_ACK,
+		EXT_ACK          = NETLINK_EXT_ACK,
+		GET_STRICT_CHK   = NETLINK_GET_STRICT_CHK,
+		/* custom */
+		ADD_MEMBERSHIP   = NETLINK_ADD_MEMBERSHIP,
+		DROP_MEMBERSHIP  = NETLINK_DROP_MEMBERSHIP,
+		LIST_MEMBERSHIPS = NETLINK_LIST_MEMBERSHIPS
+	};
+
+	using enum Name;
+
 public: // functions
 
 	/// Enables reception of NetlinkPacketInfo auxiliary message.
-	void setEnablePacketInfo(const bool on_off);
-
-	/// Get the current NetlinkPacketInfo auxiliary message setting.
-	bool getEnablePacketInfo() const;
+	DEFINE_BOOL_OPTION(PKTINFO, EnablePacketInfo);
 
 	/// Enables ENOBUFS error reports in broadcast messages, which are otherwise ignored.
-	void setEnableBroadcastError(const bool on_off);
-
-	/// Get the current error report behaviour for broadcasts.
-	bool getEnableBroadcastError() const;
+	DEFINE_BOOL_OPTION(BROADCAST_ERROR, EnableBroadcastError);
 
 	/// Disables the generation of ENOBUFS errors.
-	void setDisableNoBufsError(const bool disable);
-
-	/// Get the current ENOBUFS error settings.
-	bool getDisableNoBufsError() const;
+	DEFINE_BOOL_OPTION(NO_ENOBUFS, DisableNoBufsError);
 
 	/// Enable reception of Netlink notifications from all network namespaces.
 	/**
@@ -39,10 +49,7 @@ public: // functions
 	 * `CAP_NET_BROADCAST` in the user namespace the socket was created
 	 * with.
 	 **/
-	void setEnableListenAllNSIDs(const bool on_off);
-
-	/// Get the current network namespace reception setting.
-	bool getEnableListenAllNSIDs() const;
+	DEFINE_BOOL_OPTION(LISTEN_ALL_NSID, EnableListenAllNSIDs);
 
 	/// Allow the kernel to cut-off the original Netlink message in ACK replies.
 	/**
@@ -51,16 +58,10 @@ public: // functions
 	 * application can guess the ACK the message relates to based on the
 	 * sequence ID in the header.
 	 **/
-	void setEnableCapACKs(const bool on_off);
-
-	/// Get the current cap ACK settings.
-	bool getEnableCapAcks() const;
+	DEFINE_BOOL_OPTION(CAP_ACK, EnableCapACKs);
 
 	/// Enable reporting of extended ACK information in NLMSG_ERROR and NLMSG_DONE messages.
-	void setExtendedACKs(const bool on_off);
-
-	/// Get the current extended ACK setting of the socket.
-	bool getExtendedACKs() const;
+	DEFINE_BOOL_OPTION(EXT_ACK, ExtendedACKs);
 
 	/// Enables strict error checking in GET requests for NetlinkFamily::ROUTE messages.
 	/**
@@ -74,10 +75,7 @@ public: // functions
 	 * bad messages are sent to the kernel. This only affects GET requests
 	 * in the NetlinkFamily::ROUTE protocol.
 	 **/
-	void setGetStrictCheck(const bool on_off);
-
-	/// Returns the current get-strict-check setting.
-	bool getGetStrictCheck() const;
+	DEFINE_BOOL_OPTION(GET_STRICT_CHK, GetStrictCheck);
 
 	/// Become a member of the given multicast `group`.
 	/**
@@ -95,6 +93,8 @@ public: // functions
 protected: // functions
 
 	using SockOptBase::SockOptBase;
+
+	DEFINE_OPT_NAME_WRAPPERS();
 };
 
 } // end ns
