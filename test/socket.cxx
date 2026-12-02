@@ -48,12 +48,12 @@ public:
 
 	void subCheckSocketLevelOpts(cosmos::Socket &socket) {
 		auto opts = socket.sockOptions();
-		RUN_STEP("check-family", opts.family() == cosmos::SocketFamily::INET);
-		RUN_STEP("check-type", opts.type() == cosmos::SocketType::DGRAM);
-		RUN_STEP("check-no-accept-state", opts.acceptsConnections() == false);
+		RUN_STEP("check-family", opts.getFamily() == cosmos::SocketFamily::INET);
+		RUN_STEP("check-type", opts.getType() == cosmos::SocketType::DGRAM);
+		RUN_STEP("check-no-accept-state", opts.getAcceptsConnections() == false);
 		opts.bindToDevice("lo");
 		RUN_STEP("check-bound-device-matches", opts.boundDeviceName() == "lo");
-		RUN_STEP("check-no-last-error", opts.lastError() == cosmos::Errno::NO_ERROR);
+		RUN_STEP("check-no-last-error", opts.getLastError() == cosmos::Errno::NO_ERROR);
 		opts.setReuseAddress(true);
 		opts.setReusePort(true);
 		opts.setKeepalive(true);
@@ -526,8 +526,8 @@ public:
 
 			RUN_STEP("socket-pair-fds-independent", first.fd() != second.fd());
 			RUN_STEP("socket-pair-open", first.isOpen() == (second.isOpen() == true));
-			RUN_STEP("socket-family-is-unix", first.sockOptions().family() == cosmos::SocketFamily::UNIX);
-			RUN_STEP("socket-type-is-dgram", first.sockOptions().type() == cosmos::SocketType::DGRAM);
+			RUN_STEP("socket-family-is-unix", first.sockOptions().getFamily() == cosmos::SocketFamily::UNIX);
+			RUN_STEP("socket-type-is-dgram", first.sockOptions().getType() == cosmos::SocketType::DGRAM);
 
 			first.send("testmsg");
 			std::string msg;
@@ -541,8 +541,8 @@ public:
 			auto [first, second] = cosmos::net::create_stream_socket_pair();
 			RUN_STEP("socket-pair-fds-independent", first.fd() != second.fd());
 			RUN_STEP("socket-pair-open", first.isOpen() == (second.isOpen() == true));
-			RUN_STEP("socket-family-is-unix", first.sockOptions().family() == cosmos::SocketFamily::UNIX);
-			RUN_STEP("socket-type-is-stream", first.sockOptions().type() == cosmos::SocketType::STREAM);
+			RUN_STEP("socket-family-is-unix", first.sockOptions().getFamily() == cosmos::SocketFamily::UNIX);
+			RUN_STEP("socket-type-is-stream", first.sockOptions().getType() == cosmos::SocketType::STREAM);
 
 			const std::string msg{"streammsg"};
 			first.send(msg);
@@ -557,8 +557,8 @@ public:
 
 			RUN_STEP("socket-pair-fds-independent", first.fd() != second.fd());
 			RUN_STEP("socket-pair-open", first.isOpen() == (second.isOpen() == true));
-			RUN_STEP("socket-family-is-unix", first.sockOptions().family() == cosmos::SocketFamily::UNIX);
-			RUN_STEP("socket-type-is-dgram", first.sockOptions().type() == cosmos::SocketType::SEQPACKET);
+			RUN_STEP("socket-family-is-unix", first.sockOptions().getFamily() == cosmos::SocketFamily::UNIX);
+			RUN_STEP("socket-type-is-dgram", first.sockOptions().getType() == cosmos::SocketType::SEQPACKET);
 
 			first.send("testmsg");
 			std::string msg;
@@ -953,7 +953,7 @@ public:
 		RUN_STEP("netlink-socket-type", sock1.type() == cosmos::SocketType::DGRAM);
 
 		RUN_STEP("netlink-domain",
-				sock1.sockOptions().getDomain() == cosmos::SocketFamily::NETLINK);
+				sock1.sockOptions().getFamily() == cosmos::SocketFamily::NETLINK);
 
 		sock1.options().setExtendedACKs(true);
 		sock2.options().setEnablePacketInfo(true);

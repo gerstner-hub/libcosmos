@@ -35,6 +35,65 @@ class COSMOS_API SocketOptions :
 		public SockOptBase<OptLevel::SOCKET> {
 public: // types
 
+	enum class Name {
+		/* bool */
+		ACCEPTCONN           = SO_ACCEPTCONN,
+		DEBUG                = SO_DEBUG,
+		REUSEADDR            = SO_REUSEADDR,
+		REUSEPORT            = SO_REUSEPORT,
+		KEEPALIVE            = SO_KEEPALIVE,
+		ZEROCOPY             = SO_ZEROCOPY,
+		BROADCAST            = SO_BROADCAST,
+		DONTROUTE            = SO_DONTROUTE,
+		LOCK_FILTER          = SO_LOCK_FILTER,
+		NO_CHECK             = SO_NO_CHECK,
+		OOBINLINE            = SO_OOBINLINE,
+		TXREHASH             = SO_TXREHASH,
+		PREFER_BUSY_POLL     = SO_PREFER_BUSY_POLL,
+		NOFCS                = SO_NOFCS,
+		RCVMARK              = SO_RCVMARK,
+		RCVPRIORITY          = SO_RCVPRIORITY,
+		RXQ_OVFL             = SO_RXQ_OVFL,
+		/* int */
+		BINDTOIFINDEX        = SO_BINDTOIFINDEX,
+		RCVLOWAT             = SO_RCVLOWAT,
+		SNDLOWAT             = SO_SNDLOWAT,
+		RCVBUF               = SO_RCVBUF,
+		RCVBUFFORCE          = SO_RCVBUFFORCE,
+		SNDBUF               = SO_SNDBUF,
+		SNDBUFFORCE          = SO_SNDBUFFORCE,
+		RESERVE_MEM          = SO_RESERVE_MEM,
+		PRIORITY             = SO_PRIORITY,
+		BUSY_POLL            = SO_BUSY_POLL,
+		BUSY_POLL_BUDGET     = SO_BUSY_POLL_BUDGET,
+		CNX_ADVICE           = SO_CNX_ADVICE,
+		INCOMING_NAPI_ID     = SO_INCOMING_NAPI_ID,
+		INCOMING_CPU         = SO_INCOMING_CPU,
+		/* int-like */
+		DOMAIN               = SO_DOMAIN,
+		TYPE                 = SO_TYPE,
+		PROTOCOL             = SO_PROTOCOL,
+		ERROR                = SO_ERROR,
+		MARK                 = SO_MARK,
+		BUF_LOCK             = SO_BUF_LOCK,
+		/* string */
+		BINDTODEVICE         = SO_BINDTODEVICE,
+		/* custom */
+		LINGER               = SO_LINGER,
+		NETNS_COOKIE         = SO_NETNS_COOKIE, /* uint64_t */
+		DEVMEM_DONTNEED      = SO_DEVMEM_DONTNEED,
+		SNDTIMEO             = SO_SNDTIMEO,
+		RCVTIMEO             = SO_RCVTIMEO,
+		MEMINFO              = SO_MEMINFO,
+		TIMESTAMPING_NEW     = SO_TIMESTAMPING_NEW,
+		TXTIME               = SO_TXTIME,
+		/* without arg */
+		DETACH_FILTER        = SO_DETACH_FILTER,
+		DETACH_REUSEPORT_BPF = SO_DETACH_REUSEPORT_BPF,
+	};
+
+	using enum Name;
+
 	/// Special option struct for getLinger() and setLinger().
 	/**
 	 * This struct defines if and how long `close()` and `shutdown()` will
@@ -99,9 +158,7 @@ public: // types
 public: // functions
 
 	/// Returns whether the socket is currently in a listening state, accepting connections.
-	bool acceptsConnections() const {
-		return getBoolOption(OptName{SO_ACCEPTCONN});
-	}
+	COSMOS_DEFINE_BOOL_GET_OPTION(ACCEPTCONN, AcceptsConnections);
 
 	/// Bind the socket to a specific network device by name.
 	/**
@@ -141,32 +198,36 @@ public: // functions
 
 	/// Enable socket debugging.
 	/**
-	 * Enabling this requires the CAP_NET_ADMIN capability. It seems this
-	 * is mostly used for TCP sockets. The kernel will then keep
-	 * additional debugging information about the connection and tools
-	 * like `trpt` can read out this information for debugging purposes.
+	 * Enabling this requires the CAP_NET_ADMIN capability or an effective
+	 * UID of 0. It seems this is mostly used for TCP sockets. The kernel
+	 * will then keep additional debugging information about the
+	 * connection and tools like `trpt` can read out this information for
+	 * debugging purposes.
+	 *
+	 * It seems currently nothing is left in the kernel that evaluates
+	 * this setting i.e. this likely has no effect.
 	 **/
-	void enableDebug(const bool on_off) {
-		setBoolOption(OptName{SO_DEBUG}, on_off);
-	}
+	COSMOS_DEFINE_BOOL_OPTION(DEBUG, EnableDebug);
 
 	/// Returns the family of the current socket.
-	SocketFamily family() const {
-		const auto family = getIntOption(OptName{SO_DOMAIN});
-		return SocketFamily{family};
-	}
+	COSMOS_DEFINE_ENUM_GET_OPTION(SocketFamily, DOMAIN, Family);
 
 	/// Returns the type of the current socket.
-	SocketType type() const {
-		const auto type = getIntOption(OptName{SO_TYPE});
-		return SocketType{type};
-	}
+	COSMOS_DEFINE_ENUM_GET_OPTION(SocketType, TYPE, Type);
 
-	/// Returns the protocol of the current socket.
-	SocketProtocol protocol() const {
-		const auto protocol = getIntOption(OptName{SO_PROTOCOL});
-		return SocketProtocol{protocol};
-	}
+	/// Returns the socket protocol value.
+	/**
+	 * The protocol is defined during creation of the socket and is only
+	 * set to something meaningful for special socket types like
+	 * PacketSocket.
+	 *
+	 * The kernel and/or the C library may implicitly change
+	 * SocketProtocol::DEFAULT to something more specific like
+	 * SocketProtocol{IPPROTO_UDP} for UDPSocket.
+	 *
+	 * This is a read-only socket option.
+	 **/
+	COSMOS_DEFINE_ENUM_GET_OPTION(SocketProtocol, PROTOCOL, Protocol);
 
 	/// Returns and clears the result of a non-blocking connection attempt.
 	/**
@@ -181,10 +242,7 @@ public: // functions
 	 * reason this getter is not const, since it modifies the socket's
 	 * state.
 	 **/
-	Errno lastError() {
-		const auto error = getIntOption(OptName{SO_ERROR});
-		return Errno{error};
-	}
+	COSMOS_DEFINE_ENUM_GET_OPTION(Errno, ERROR, LastError);
 
 	/// Allow or disallow reuse of local addresses.
 	/**
@@ -197,9 +255,7 @@ public: // functions
 	 * process, because strict rules prevent that packets that belong to
 	 * an old connection end up in a new connection.
 	 **/
-	void setReuseAddress(const bool on_off) {
-		setBoolOption(OptName{SO_REUSEADDR}, on_off);
-	}
+	COSMOS_DEFINE_BOOL_OPTION(REUSEADDR, ReuseAddress);
 
 	/// Allow parallel use of the same port.
 	/**
@@ -215,9 +271,7 @@ public: // functions
 	 * effective UID (to prevent socket hijacking between different local
 	 * users).
 	 **/
-	void setReusePort(const bool on_off) {
-		setBoolOption(OptName{SO_REUSEPORT}, on_off);
-	}
+	COSMOS_DEFINE_BOOL_OPTION(REUSEPORT, ReusePort);
 
 	/// Enables the sending of keepalive messages for connection oriented sockets.
 	/**
@@ -225,24 +279,21 @@ public: // functions
 	 * TCP sockets TCP specific options can be set on top of this to
 	 * control the algorithm in detail, see TCPOptions.
 	 **/
-	void setKeepalive(const bool on_off) {
-		setBoolOption(OptName{SO_KEEPALIVE}, on_off);
-	}
+	COSMOS_DEFINE_BOOL_OPTION(KEEPALIVE, Keepalive);
 
-	bool getKeepalive() const {
-		return getBoolOption(OptName{SO_KEEPALIVE});
-	}
-
-	/// Sets a mark for this socket.
+	/// Configure a mark for this socket.
 	/**
 	 * The mark value can be used for socket based routing e.g. iptables
 	 * can add rules for packets carrying a specific mark. Setting this
 	 * requires the CAP_NET_ADMIN capability.
+	 *
+	 * \note
+	 *
+	 * This being an uint32_t is not properly documented in the man page
+	 * but can be found in the `struct sock` structure in the kernel
+	 * sources.
 	 **/
-	void setMark(const uint32_t mark);
-
-	/// Returns the mark configured for this socket.
-	uint32_t getMark() const;
+	COSMOS_DEFINE_SCALAR_OPTION(uint32_t, MARK, Mark);
 
 	/// Gets the current linger setting for this socket.
 	/**
@@ -267,9 +318,7 @@ public: // functions
 	/**
 	 * \see MessageFlag::ZEROCOPY
 	 **/
-	void setZeroCopy(const bool on_off) {
-		setBoolOption(OptName{SO_ZEROCOPY}, on_off);
-	}
+	COSMOS_DEFINE_BOOL_OPTION(ZEROCOPY, ZeroCopy);
 
 	/// Sets the minimum size of input bytes to pass on to userspace.
 	/**
@@ -277,27 +326,20 @@ public: // functions
 	 * block until at least `bytes` many bytes are available. This also
 	 * affects `select()` and `poll()` APIs.
 	 **/
-	void setReceiveLowerBound(const int bytes) {
-		setIntOption(OptName{SO_RCVLOWAT}, bytes);
-	}
-
-	int getReceiveLowerBound() const {
-		return getIntOption(OptName{SO_RCVLOWAT});
-	}
+	COSMOS_DEFINE_INT_OPTION(RCVLOWAT, ReceiveLowerBound);
 
 	/// Sets the minimum size of output bytes to pass on to the protocol layer.
 	/**
 	 * Setting this option causes data to be collected in the kernel's
 	 * send buffer until at least `bytes` bytes are available to pass on
 	 * to the protocol layer for the next stage of send processing.
+	 *
+	 * \note
+	 *
+	 * Contrary to ReceiveLowerBound there is no getter available for
+	 * SendLowerBound.
 	 **/
-	void setSendLowerBound(const int bytes) {
-		setIntOption(OptName{SO_SNDLOWAT}, bytes);
-	}
-
-	int getSendLowerBound() const {
-		return getIntOption(OptName{SO_SNDLOWAT});
-	}
+	COSMOS_DEFINE_INT_SET_OPTION(SNDLOWAT, SendLowerBound);
 
 	/// Sets the maximum socket receiver buffer used in the kernel.
 	/**
@@ -308,11 +350,11 @@ public: // functions
 	 * limit of the calling process, which requires `CAP_NET_ADMIN`.
 	 **/
 	void setMaxReceiveBuffer(const int bytes, const bool force = false) {
-		setIntOption(OptName{force ? SO_RCVBUFFORCE : SO_RCVBUF}, bytes);
+		setIntOption(force ? RCVBUFFORCE : RCVBUF, bytes);
 	}
 
 	int getMaxReceiveBuffer() const {
-		return getIntOption(OptName{SO_RCVBUF});
+		return getIntOption(RCVBUF);
 	}
 
 	enum class BufLockFlag : int {
@@ -330,11 +372,11 @@ public: // functions
 	 * independently by specifying the appropriate bits in `flags`.
 	 **/
 	void setBufLock(const BufLockFlags flags) {
-		setIntOption(OptName{SO_BUF_LOCK}, flags.raw());
+		setIntOption(BUF_LOCK, flags.raw());
 	}
 
 	BufLockFlags getBufLock() const {
-		return BufLockFlags{getIntOption(OptName{SO_BUF_LOCK})};
+		return BufLockFlags{getIntOption(BUF_LOCK)};
 	}
 
 	/// Sets the maximum socket send buffer used in the kernel.
@@ -342,11 +384,11 @@ public: // functions
 	 * This is analogous to `setMaxReceiveBuffer()`.
 	 **/
 	void setMaxSendBuffer(const int bytes, const bool force = false) {
-		setIntOption(OptName{force ? SO_SNDBUFFORCE : SO_SNDBUF}, bytes);
+		setIntOption(force ? SNDBUFFORCE : SNDBUF, bytes);
 	}
 
 	int getMaxSendBuffer() const {
-		return getIntOption(OptName{SO_SNDBUF});
+		return getIntOption(SNDBUF);
 	}
 
 	void setMaxBuffers(const int rcv, const int send, const bool force = false) {
@@ -359,74 +401,13 @@ public: // functions
 	 * This asks the kernel to pre-allocate memory for this socket to
 	 * avoid memory management overhead during socket operation.
 	 **/
-	void setReserveMem(const int bytes) {
-		setIntOption(OptName{SO_RESERVE_MEM}, bytes);
-	}
-
-	int getReserveMem() const {
-		return getIntOption(OptName{SO_RESERVE_MEM});
-	}
+	COSMOS_DEFINE_INT_OPTION(RESERVE_MEM, ReserveMem);
 
 	/// Sets the broadcast flag on the socket.
 	/**
 	 * This has only an effect on datagram or raw sockets.
 	 **/
-	void setBroadcast(const bool on_off) {
-		setBoolOption(OptName{SO_BROADCAST}, on_off);
-	}
-
-	bool getBroadcast() const {
-		return getBoolOption(OptName{SO_BROADCAST});
-	}
-
-	/// Enables socket debugging.
-	/**
-	 * Setting this requires `CAP_NET_ADMIN` or an effective UID of 0.
-	 * Despite these checks there seems currently nothing left in the
-	 * kernel that evaluates this setting i.e. this likely has no effect.
-	 **/
-	void setDebug(const bool on_off) {
-		setBoolOption(OptName{SO_DEBUG}, on_off);
-	}
-
-	bool getDebug() const {
-		return getBoolOption(OptName{SO_DEBUG});
-	}
-
-	/// Returns the socket domain.
-	/**
-	 * The domain is defined during creation of the socket and is thus a
-	 * read-only socket option. In case the domain is not yet covered by
-	 * libcosmos, no constant will be defined for the returned value.
-	 **/
-	SocketFamily getDomain() const {
-		return SocketFamily{getIntOption(OptName{SO_DOMAIN})};
-	}
-
-	/// Returns the socket protocol value.
-	/**
-	 * The protocol is defined during creation of the socket and is only
-	 * set to something meaningful for special socket types like
-	 * PacketSocket.
-	 *
-	 * The kernel and/or the C library may implicitly change
-	 * SocketProtocol::DEFAULT to something more specific like
-	 * SocketProtocol{IPPROTO_UDP} for UDPSocket.
-	 *
-	 * This is a read-only socket option.
-	 **/
-	SocketProtocol getProtocol() const {
-		return SocketProtocol{getIntOption(OptName{SO_PROTOCOL})};
-	}
-
-	/// Returns the socket type.
-	/**
-	 * The type is defined during creation of the socket and is thus
-	 * read-only.
-	 **/
-	SocketType getType() const {
-		return SocketType{getIntOption(OptName{SO_TYPE})};
-	}
+	COSMOS_DEFINE_BOOL_OPTION(BROADCAST, Broadcast);
 
 	/// Control the "don't route" option on the socket.
 	/**
@@ -435,34 +416,23 @@ public: // functions
 	 * MessageFlag::DONT_ROUTE, which can be specified in individual send
 	 * operations.
 	 **/
-	void setDontRoute(const bool on_off) {
-		setBoolOption(OptName{SO_DONTROUTE}, on_off);
-	}
-
-	bool getDontRoute() const {
-		return getBoolOption(OptName{SO_DONTROUTE});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(DONTROUTE, DontRoute);
 
 	/// Lock any BPF filters installed on the socket.
 	/**
-	 * This is a one-way option which can only be enabled.
+	 * This is a one-way option which can only be enabled, never disabled
+	 * again.
 	 **/
 	void setLockFilter() {
-		setBoolOption(OptName{SO_LOCK_FILTER}, true);
+		setBoolOption(LOCK_FILTER, true);
 	}
 
 	bool getLockFilter() const {
-		return getBoolOption(OptName{SO_LOCK_FILTER});
+		return getBoolOption(LOCK_FILTER);
 	}
 
 	/// Controls checksum calculation for outgoing UDP packets.
-	void setNoChecksum(const bool on_off) {
-		setBoolOption(OptName{SO_NO_CHECK}, on_off);
-	}
-
-	bool getNoChecksum() const {
-		return getBoolOption(OptName{SO_NO_CHECK});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(NO_CHECK, NoChecksum);
 
 	/// Controls the mode of reception of out-of-band data.
 	/**
@@ -470,13 +440,7 @@ public: // functions
 	 * placed into the receive data stream. Otherwise it is only passed
 	 * when MessageFlag::OUT_OF_BAND is specified in receive operations.
 	 **/
-	void setOOBInline(const bool on_off) {
-		setBoolOption(OptName{SO_OOBINLINE}, on_off);
-	}
-
-	bool getOOBInline() const {
-		return getBoolOption(OptName{SO_OOBINLINE});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(OOBINLINE, OOBInline);
 
 	/// Sets the priority for outgoing packets.
 	/**
@@ -486,26 +450,14 @@ public: // functions
 	 * 0 .. 6 may be used by unprivileged callers, otherwise
 	 * `CAP_NET_ADMIN` is required.
 	 **/
-	void setPriority(const int priority) {
-		setIntOption(OptName{SO_PRIORITY}, priority);
-	}
-
-	int getPriority() const {
-		return getIntOption(OptName{SO_PRIORITY});
-	}
+	COSMOS_DEFINE_INT_OPTION(PRIORITY, Priority);
 
 	/// Controls whether the kernel may rethink the TX queue to use.
 	/**
 	 * If enabled then the kernel is allowed to rethink the TX queue to
 	 * use for this socket in certain situations.
 	 **/
-	void setTxReHash(const bool on_off) {
-		setBoolOption(OptName{SO_TXREHASH}, on_off);
-	}
-
-	bool getTxReHash() const {
-		return getBoolOption(OptName{SO_TXREHASH});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(TXREHASH, TxReHash);
 
 	/// Specifies a busy-poll duration to be used by the kernel.
 	/**
@@ -513,11 +465,11 @@ public: // functions
 	 * incoming data.
 	 **/
 	void setBusyPoll(const std::chrono::microseconds duration) {
-		setIntOption(OptName{SO_BUSY_POLL}, duration.count());
+		setIntOption(BUSY_POLL, duration.count());
 	}
 
 	std::chrono::microseconds getBusyPoll() const {
-		return std::chrono::microseconds{getIntOption(OptName{SO_BUSY_POLL})};
+		return std::chrono::microseconds{getIntOption(BUSY_POLL)};
 	}
 
 	/// Declares that the application will regularly busy-poll the socket.
@@ -526,26 +478,14 @@ public: // functions
 	 * application will regularly busy-poll the socket, allowing the
 	 * kernel to disable interrupts.
 	 **/
-	void setPreferBusyPoll(const bool on_off) {
-		setBoolOption(OptName{SO_PREFER_BUSY_POLL}, on_off);
-	}
-
-	bool getPreferBusyPoll() const {
-		return getBoolOption(OptName{SO_PREFER_BUSY_POLL});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(PREFER_BUSY_POLL, PreferBusyPoll);
 
 	/// Sets the maximum number of packets which may be processed by busy-polling.
 	/**
 	 * This is a limit of the maximum number of packets a single busy poll
 	 * on the socket is allowed to process.
 	 **/
-	void setBusyPollBudget(const int packets) {
-		setIntOption(OptName{SO_BUSY_POLL_BUDGET}, packets);
-	}
-
-	int getBusyPollBudget() const {
-		return getIntOption(OptName{SO_BUSY_POLL_BUDGET});
-	}
+	COSMOS_DEFINE_INT_OPTION(BUSY_POLL_BUDGET, BusyPollBudget);
 
 	/// Returns the network namespace identifier the socket belongs to.
 	NetworkNS getNetNSCookie() const;
@@ -556,13 +496,7 @@ public: // functions
 	 * It instructs the kernel not to calculate checksums on outgoing
 	 * packets.
 	 **/
-	void setNoFrameCheckSequence(const bool on_off) {
-		setBoolOption(OptName{SO_NOFCS}, on_off);
-	}
-
-	bool getNoFrameCheckSequence() const {
-		return getBoolOption(OptName{SO_NOFCS});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(NOFCS, NoFrameCheckSequence);
 
 	/// Informs the kernel that the current network route for the socket is bad.
 	/**
@@ -571,7 +505,10 @@ public: // functions
 	 * to be bad. The kernel may or may not act on this information.
 	 **/
 	void setConnectionAdvice() {
-		setIntOption(OptName{SO_CNX_ADVICE}, 1);
+		/* only 1 is a valid value at the moment, it's not strictly
+		 * boolean, though, more values could be added in the future
+		 * */
+		setIntOption(CNX_ADVICE, 1);
 	}
 
 	// this structure definition is not available in userspace headers,
@@ -593,28 +530,20 @@ public: // functions
 	/// Detach any installed packet filter program.
 	void detachBPF() {
 		/* doesn't actually take any value at all */
-		setBoolOption(OptName{SO_DETACH_FILTER}, true);
+		setBoolOption(DETACH_FILTER, true);
 	}
 
 	/// Detach any installed reuse port related filter program.
 	void detachReusePortBPF() {
 		/* doesn't actually take any value at all */
-		setBoolOption(OptName{SO_DETACH_REUSEPORT_BPF}, true);
+		setBoolOption(DETACH_REUSEPORT_BPF, true);
 	}
 
 	/// Returns the ID of the RX queue used to receive packets on this socket.
-	int getNAPI_ID() const {
-		return getIntOption(OptName{SO_INCOMING_NAPI_ID});
-	}
+	COSMOS_DEFINE_INT_GET_OPTION(INCOMING_NAPI_ID, NAPI_ID);
 
 	/// The the CPU affinity of the socket.
-	CpuNr getIncomingCpu() const {
-		return CpuNr{getIntOption(OptName{SO_INCOMING_CPU})};
-	}
-
-	void setIncomingCpu(const CpuNr nr) {
-		setIntOption(OptName{SO_INCOMING_CPU}, to_integral(nr));
-	}
+	COSMOS_DEFINE_INT_OPTION(INCOMING_CPU, IncomingCpu);
 
 	/// Sets a receive operation timeout on the socket.
 	/**
@@ -653,13 +582,7 @@ public: // functions
 	 * routing decisions and is similar to the Netfiler MARK feature, but
 	 * on socket level.
 	 **/
-	void setReceiveMark(const bool on_off) {
-		setBoolOption(OptName{SO_RCVMARK}, on_off);
-	}
-
-	bool getReceiveMark() const {
-		return getBoolOption(OptName{SO_RCVMARK});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(RCVMARK, ReceiveMark);
 
 	/// Controls the reception of SO_PRIORITY ancillary messages.
 	/**
@@ -667,13 +590,7 @@ public: // functions
 	 * during reception. The priority relates to the receive queue
 	 * priority in the kernel.
 	 **/
-	void setReceivePriority(const bool on_off) {
-		setBoolOption(OptName{SO_RCVPRIORITY}, on_off);
-	}
-
-	bool getReceivePriority() const {
-		return getBoolOption(OptName{SO_RCVPRIORITY});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(RCVPRIORITY, ReceivePriority);
 
 	/// Controls the reception of SO_RXQ_OVFL ancillary messages.
 	/**
@@ -682,13 +599,7 @@ public: // functions
 	 * packets are dropped from the kernel's receive queue due to a lack
 	 * of space.
 	 **/
-	void setReceiveRxQueueOverflow(const bool on_off) {
-		setBoolOption(OptName{SO_RXQ_OVFL}, on_off);
-	}
-
-	bool getReceiveRxQueueOverflow() const {
-		return getBoolOption(OptName{SO_RXQ_OVFL});
-	}
+	COSMOS_DEFINE_BOOL_OPTION(RXQ_OVFL, ReceiveRxQueueOverflow);
 
 	/// Configuration data for the SO_TIMESTAMPING socket option.
 	/**
@@ -926,6 +837,8 @@ protected: // functions
 	friend class Socket;
 
 	explicit SocketOptions(FileDescriptor fd) : SockOptBase{fd} {}
+
+	COSMOS_DEFINE_OPT_NAME_WRAPPERS();
 };
 
 }; // end ns
